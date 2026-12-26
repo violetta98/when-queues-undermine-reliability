@@ -28,6 +28,8 @@ ART=$(pwd)
 echo "=== packing ==="
 TAR=$(mktemp -t qlab).tar.gz
 tar --exclude=runs --exclude=work --exclude=analysis/out \
+    --exclude=runs-aws --exclude=work-aws --exclude=venv --exclude=.venv \
+    --exclude=.per_message_cache --exclude=dataset.zip --exclude=.git \
     --exclude='*.log' --exclude=__pycache__ \
     -czf "$TAR" -C "$(dirname "$ART")" "$(basename "$ART")"
 du -h "$TAR" | awk '{print "  " $1}'
