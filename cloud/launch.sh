@@ -31,12 +31,13 @@ tar --exclude=runs --exclude=work --exclude=analysis/out \
     --exclude=runs-aws --exclude=work-aws --exclude=venv --exclude=.venv \
     --exclude=.per_message_cache --exclude=dataset.zip --exclude=.git \
     --exclude='*.log' --exclude=__pycache__ \
-    -czf "$TAR" -C "$(dirname "$ART")" "$(basename "$ART")"
+    -czf "$TAR" -C "$ART" .
 du -h "$TAR" | awk '{print "  " $1}'
 
 echo "=== copying ==="
 "${SCP[@]}" "$TAR" "$HOST:/tmp/qlab.tar.gz"
-"${SSH[@]}" "$HOST" 'rm -rf ~/artifact && tar -xzf /tmp/qlab.tar.gz -C ~ && rm /tmp/qlab.tar.gz'
+# Unpacked into ~/artifact whatever the local folder is called.
+"${SSH[@]}" "$HOST" 'rm -rf ~/artifact && mkdir ~/artifact && tar -xzf /tmp/qlab.tar.gz -C ~/artifact && rm /tmp/qlab.tar.gz'
 rm -f "$TAR"
 
 echo "=== bootstrapping ==="
