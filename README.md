@@ -255,7 +255,7 @@ laptop set (`runs/`, `work/`), so the EC2 numbers need them set as above.
 | Figure 4 (neighbour p99) | `data/ec2-runs.csv` | `make_figures.py` → `figures/Figure_4_neighbor.png` |
 | Figure 5 (Kafka offsets) | `data/figdata.json` | `make_figures.py` → `figures/Figure_5_kafka_offsets.png` |
 | Figure 6 (slack CDF) | `data/figdata.json` | `make_figures.py` → `figures/Figure_6_slack.png` |
-| Figure A1 (drain, appendix) | `data/ec2-runs.csv` | `make_figures.py` → `figures/Figure_A1_drain.png` |
+| Drain-time plot (artifact only, cited in Sect. 5.1) | `data/ec2-runs.csv` | `make_figures.py` → `figures/Figure_A1_drain.png` |
 
 Numbers quoted in the running text and not printed in a table:
 
@@ -273,7 +273,7 @@ Numbers quoted in the running text and not printed in a table:
 records and committed, so the figures can be redrawn without the dataset.
 `analysis/report.py` still draws the earlier versions of Figures 2–6.
 
-Figure A1 is the check behind the statement that the fluid model predicts drain
+`figures/Figure_A1_drain.*` is kept in the artifact rather than the paper. It is the check behind the statement that the fluid model predicts drain
 time without a systematic bias: measured against predicted, all EC2 runs, median
 ratio 1.04.
 
