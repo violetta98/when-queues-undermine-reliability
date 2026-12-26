@@ -37,7 +37,7 @@ ARMS = [
     ("K2", "K-C2-short-retention"),
     ("K4", "K-C4-consumer-deadline"),
     ("K6", "K-C6-retention-below-D"),
-    # laptop only, run but not discussed in the paper
+    # laptop only, reported in Section 5.7 of the paper
     ("K3", "K-C3-lag-backpressure"),
     ("K7", "K-C7-retention-bytes"),
 ]

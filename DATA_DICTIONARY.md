@@ -160,6 +160,37 @@ independently: the reconstruction puts the first TTL removal at 150.1 s, and the
 producer's refusals drop from 600/s to a few dozen in the same second. That
 check resolves to one second, so Table 4 says "< 1" rather than zero.
 
+## Tables added with the revised manuscript
+
+`data/tables/service_and_fill_ec2.csv`, one row per EC2 run, written by
+`analysis/per_message.py`; queue under test only.
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `slow_service_median_ms` | ms | median `service_ms` of messages picked up from 80 s to 10 s before the end of the slowdown |
+| `normal_service_median_ms` | ms | the same for messages picked up 10–50 s into the run |
+| `slow_completion_rate_per_s` | 1/s | handlers finished per second over the same slowed window |
+| `fill_n` | — | messages created 62–95 s into the run and later delivered |
+| `fill_rate_per_s` | 1/s | inverse slope of time to pickup against the number of messages ahead |
+| `fill_intercept_s`, `fill_rmse_s` | s | intercept and root-mean-square residual of that regression |
+| `used_in_fit` | — | 1 for the 27 runs the paper quotes: RabbitMQ, fivefold slowdown, R2 left out |
+| `worst_slack_s` | s | smallest `deadline_ns − t_done_ns` over all deliveries |
+| `late_n`, `late_median_s` | —, s | deliveries past the deadline and their median lateness |
+
+"Messages ahead" of a message is the number confirmed before it was created
+minus the number picked up before it was created. Time to pickup is
+`t_receive_ns − t_create_ns`.
+
+`data/tables/lateness_ec2.csv` pools the late deliveries of the three long
+runs of each configuration and gives their median lateness in seconds.
+
+`data/tables/tableA1_model_check.csv` and `tableA2_derived.csv` are Tables A1
+and A2 of the paper. In Table A2 the gap is 76.36 minus the on-time share in
+percentage points, `gap_largest_run_points` is the same for the worst of the
+three runs, and `non_delivery_known_to_producer_pct` is
+`(nacked + rejected_local_bp + shed) / (produced − processed_useful)`, median
+over runs.
+
 ## The operator purge
 
 When the disk alarm has been active for 60 seconds of *accumulated* — not

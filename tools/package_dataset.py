@@ -131,8 +131,8 @@ grew, which is why the numbering has gaps. The paper uses short labels.
 | K2 | `K-C2-short-retention` | both |
 | K4 | `K-C4-consumer-deadline` | both |
 | K6 | `K-C6-retention-below-D` | both |
-| K3 | `K-C3-lag-backpressure` | laptop only, run but not discussed in the paper |
-| K7 | `K-C7-retention-bytes` | laptop only, run but not discussed in the paper |
+| K3 | `K-C3-lag-backpressure` | laptop only, reported in Section 5.7 of the paper |
+| K7 | `K-C7-retention-bytes` | laptop only, reported in Section 5.7 of the paper |
 
 R6, R7, R8, R10 and K5 appear in the paper as planned configurations that were
 never run; there is no data for them here or anywhere.
