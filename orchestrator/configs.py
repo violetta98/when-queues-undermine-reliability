@@ -17,6 +17,8 @@ backlog whose tail message can still be processed before its deadline at the
 degraded service rate. For factor 5 that is 400 * 60 = 24000 messages.
 """
 
+import os
+
 # Workload constants
 RATE = 1000.0
 SIZE = 1024
@@ -61,6 +63,12 @@ KAFKA_CPUS = "4"
 KAFKA_MEM = "2g"
 KAFKA_HEAP = "-Xmx512m -Xms512m"
 
+# Overrides exist only so the cluster arms can be smoke-tested on a laptop with
+# less memory than the cloud host; every run manifest records the values used.
+RMQ_MEM = os.environ.get("QLAB_RMQ_MEM", RMQ_MEM)
+KAFKA_MEM = os.environ.get("QLAB_KAFKA_MEM", KAFKA_MEM)
+KAFKA_HEAP = os.environ.get("QLAB_KAFKA_HEAP", KAFKA_HEAP)
+
 LOAD_CPUS = "4"
 
 MAIN = "main"
@@ -75,6 +83,24 @@ def length_bound(factor: float) -> int:
     """L = mu_d * D, the bound derived in the model section."""
     mu_d = (WORKERS / SERVICE_MS) * 1000.0 / factor
     return int(round(mu_d * DEADLINE_MS / 1000.0))
+
+
+# Quorum queues write every message to a shared write-ahead log and then to
+# per-queue segment files, and a smoke test showed the segments were not
+# reclaimed within the run: after a 120 s slowdown each node still held about
+# 230 MiB with the queue empty. Their disk use therefore follows cumulative
+# writes rather than queue depth, so the 60 MiB headroom that scales the
+# classic-queue alarm would raise it for any quorum queue, bounded or not,
+# and measure the testbed rather than the queue. Each node instead gets 2 GiB,
+# the order of a production margin, and per-node disk use is recorded every
+# second (cluster_nodes.csv), so that time to alarm can be computed for any
+# headroom from the measured growth rate, as for the classic queues. The log is
+# capped at 64 MiB (raft.wal_max_size_bytes, the documented setting for small
+# nodes): at the 512 MiB default it is held in memory and would trip the
+# memory watermark of a 1 GiB node first.
+QQ_WAL_BYTES = 64 * 1024 * 1024
+QQ_HEADROOM_BYTES = 2 * 1024 ** 3
+QQ_CONF = f"raft.wal_max_size_bytes = {QQ_WAL_BYTES}"
 
 
 # Each entry describes one arm of the comparison.
@@ -284,6 +310,141 @@ CONFIGS = {
         deadline_check=False,
         lag_bp=0,
     ),
+
+    # ---- revision 1.2: arms requested by the pre-submission review ---------
+    # (a) Replicated deployments. Three broker nodes, each with its own data
+    # volume and the same per-node disk headroom as the single-node arms, so
+    # the alarm threshold means the same thing per node. RabbitMQ uses quorum
+    # queues (Raft, replicated to all three nodes, fsync before confirm);
+    # Kafka uses replication factor 3, min.insync.replicas = 2 and acks=all,
+    # which the producer already requests. Clients connect to the first node,
+    # which is also the leader of both RabbitMQ queues, so the client path is
+    # the single-node one and only the replication behind it changes.
+    "R-C1-quorum-cluster": dict(
+        disk_headroom_bytes=QQ_HEADROOM_BYTES,
+        rabbit_conf=QQ_CONF,
+        broker="rabbit",
+        label="unbounded, quorum queue, 3-node cluster",
+        queue_args={"x-queue-type": "quorum",
+                    "x-queue-leader-locator": "client-local"},
+        nbr_queue_args={"x-queue-type": "quorum",
+                        "x-queue-leader-locator": "client-local"},
+        deadline_check=False,
+        operator_purge=True,
+        cluster=3,
+    ),
+    "R-C5-quorum-cluster": dict(
+        disk_headroom_bytes=QQ_HEADROOM_BYTES,
+        rabbit_conf=QQ_CONF,
+        broker="rabbit",
+        label="age bound + reject-publish + deadline check, quorum queue, 3-node cluster",
+        queue_args={
+            "x-queue-type": "quorum",
+            "x-queue-leader-locator": "client-local",
+            "x-message-ttl": AGE_BOUND_MS,
+            "x-max-length": "L",
+            "x-overflow": "reject-publish",
+        },
+        nbr_queue_args={"x-queue-type": "quorum",
+                        "x-queue-leader-locator": "client-local"},
+        deadline_check=True,
+        operator_purge=True,
+        cluster=3,
+    ),
+    "K-C1-rf3-cluster": dict(
+        broker="kafka",
+        label="retention 7 d, 3 brokers, RF 3, min.insync.replicas 2",
+        topic_config={"retention.ms": "604800000", "segment.bytes": "67108864"},
+        deadline_check=False,
+        lag_bp=0,
+        cluster=3,
+    ),
+    "K-C4-rf3-cluster": dict(
+        broker="kafka",
+        label="consumer deadline check, 3 brokers, RF 3, min.insync.replicas 2",
+        topic_config={"retention.ms": "604800000", "segment.bytes": "67108864"},
+        deadline_check=True,
+        lag_bp=0,
+        cluster=3,
+    ),
+    # (b) A second prefetch-to-worker ratio. Prefetch 400 for 100 workers
+    # instead of 200. Equation 5 was fitted where P/W = 2; these arms test its
+    # predictions where it was not fitted. With the R-C11 bound unchanged,
+    # T_reject = (23700 + 400) / 399 = 60.4 s, so the model predicts that the
+    # rule which met the deadline at P = 200 now misses it by about 0.4 s;
+    # the bound recomputed from Equation 4 for P = 400 (23900 - 400 = 23500)
+    # should meet it again. Drop-head: T_drop = 59.75 + 400/399 = 60.75 s,
+    # about 0.5 s later than R-C12 at P = 200.
+    "R-C11-prefetch4": dict(
+        broker="rabbit",
+        label="R-C11 bound (23700), reject-publish, prefetch 4 x workers",
+        queue_args={"x-max-length": 23700, "x-overflow": "reject-publish"},
+        deadline_check=False,
+        operator_purge=True,
+        prefetch=400,
+    ),
+    "R-C11-prefetch4-eq4": dict(
+        broker="rabbit",
+        label="bound from Eq. 4 for P = 400 (23500), reject-publish, prefetch 4 x workers",
+        queue_args={"x-max-length": 23500, "x-overflow": "reject-publish"},
+        deadline_check=False,
+        operator_purge=True,
+        prefetch=400,
+    ),
+    "R-C12-prefetch4": dict(
+        broker="rabbit",
+        label="R-C12 bound (59750), drop-head, 120 MiB headroom, prefetch 4 x workers",
+        queue_args={"x-max-length": 59750},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        prefetch=400,
+    ),
+    # (c) Variable arrivals with the same mean. Poisson arrivals whose rate
+    # follows 1000 * (1 + 0.5 sin(2 pi t / 60 s)), so the publish window holds
+    # eleven whole periods and the slowdown six. The seed is the replicate
+    # number, so each replicate is a different but reproducible draw. The
+    # neighbour keeps its constant 200 msg/s. Prediction from Equation 4: the
+    # reject-publish bound depends on mu_d only and should still hold; the
+    # drop-head bound depends on lambda and should miss the deadline in the
+    # troughs, where a message waits L / lambda(t) > L / mean(lambda).
+    "R-C2-variable": dict(
+        broker="rabbit",
+        label="length bound mu_d * D, drop-head, variable arrivals",
+        queue_args={"x-max-length": "L"},
+        deadline_check=False,
+        operator_purge=True,
+        profile="nhpp:60:0.5",
+    ),
+    "R-C5-variable": dict(
+        broker="rabbit",
+        label="age bound + reject-publish + deadline check, variable arrivals",
+        queue_args={
+            "x-message-ttl": AGE_BOUND_MS,
+            "x-max-length": "L",
+            "x-overflow": "reject-publish",
+        },
+        deadline_check=True,
+        operator_purge=True,
+        profile="nhpp:60:0.5",
+    ),
+    "R-C11-variable": dict(
+        broker="rabbit",
+        label="R-C11 bound (23700), reject-publish, variable arrivals",
+        queue_args={"x-max-length": 23700, "x-overflow": "reject-publish"},
+        deadline_check=False,
+        operator_purge=True,
+        profile="nhpp:60:0.5",
+    ),
+    "R-C12-variable": dict(
+        broker="rabbit",
+        label="R-C12 bound (59750), drop-head, 120 MiB headroom, variable arrivals",
+        queue_args={"x-max-length": 59750},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        profile="nhpp:60:0.5",
+    ),
 }
 
 
@@ -291,9 +452,10 @@ def resolve(name: str, factor: float) -> dict:
     """Substitute the derived length bound L into a configuration."""
     cfg = {k: (dict(v) if isinstance(v, dict) else v) for k, v in CONFIGS[name].items()}
     L = length_bound(factor)
-    for k, v in cfg.get("queue_args", {}).items():
-        if v == "L":
-            cfg["queue_args"][k] = L
+    for key in ("queue_args", "nbr_queue_args"):
+        for k, v in cfg.get(key, {}).items():
+            if v == "L":
+                cfg[key][k] = L
     if cfg.get("lag_bp") == "L":
         cfg["lag_bp"] = L
     cfg["length_bound"] = L

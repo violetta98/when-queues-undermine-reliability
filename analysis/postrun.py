@@ -115,6 +115,41 @@ CASE_PURPOSE = {
         "60. Tests whether time to alarm is set by headroom divided by the "
         "rate the volume is consumed, rather than being a property of the arm.",
         "F6: more headroom postpones the alarm without preventing it"),
+    "R-C1-quorum-cluster": (
+        "R-C1 on a three-node cluster with a quorum queue and 2 GiB headroom per "
+        "node. Tests whether replication changes the fate of messages and the "
+        "neighbour, and measures how fast each node's disk fills.",
+        "Revision 1.2: replicated deployment"),
+    "R-C5-quorum-cluster": (
+        "R-C5 on a three-node cluster with quorum queues.",
+        "Revision 1.2: the recommended combination under replication"),
+    "K-C1-rf3-cluster": (
+        "K-C1 on three brokers, replication factor 3, min.insync.replicas 2, acks=all.",
+        "Revision 1.2: replicated deployment"),
+    "K-C4-rf3-cluster": (
+        "K-C4 on three brokers, replication factor 3, min.insync.replicas 2, acks=all.",
+        "Revision 1.2: replicated deployment"),
+    "R-C11-prefetch4": (
+        "R-C11's bound with prefetch 400 instead of 200. Equation 5 predicts the "
+        "worst case moves to (23700 + 400) / 399 = 60.4 s, past the deadline.",
+        "Revision 1.2: Equation 5 out of sample"),
+    "R-C11-prefetch4-eq4": (
+        "Prefetch 400 with the bound recomputed from Equation 4 (23500). "
+        "Predicted worst case 59.9 s, inside the deadline.",
+        "Revision 1.2: Equation 5 out of sample"),
+    "R-C12-prefetch4": (
+        "R-C12's bound with prefetch 400. Predicted worst case 60.75 s.",
+        "Revision 1.2: Equation 5 out of sample"),
+    "R-C2-variable": ("R-C2 with Poisson arrivals modulated +-50% over 60 s.",
+                      "Revision 1.2: variable arrivals"),
+    "R-C5-variable": ("R-C5 with Poisson arrivals modulated +-50% over 60 s.",
+                      "Revision 1.2: variable arrivals"),
+    "R-C11-variable": ("R-C11 with Poisson arrivals modulated +-50% over 60 s. The "
+                       "reject-publish bound depends on mu_d only and should hold.",
+                       "Revision 1.2: variable arrivals"),
+    "R-C12-variable": ("R-C12 with Poisson arrivals modulated +-50% over 60 s. The "
+                       "drop-head bound depends on lambda and should miss in troughs.",
+                       "Revision 1.2: variable arrivals"),
 }
 
 NARRATION = {
@@ -499,7 +534,7 @@ def caveats(manifest, summary, rows, target_rate, achieved_pub):
     total = max(s["conservation"]["produced_rows"], 1)
     out = []
 
-    class1 = m["config"] in ("R-C1-unbounded", "R-C6-quorum-unbounded")
+    class1 = m["config"] in ("R-C1-unbounded", "R-C6-quorum-unbounded", "R-C1-quorum-cluster")
     if class1 and not s.get("alarm_episodes"):
         out.append("The backlog never reached the broker's resource limit in this run, so it "
                    "does NOT exercise the resource-exhaustion failure. A low loss figure here "

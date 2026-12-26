@@ -6,6 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"math"
+	"math/rand/v2"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -41,6 +43,7 @@ type producerCfg struct {
 	lagLimit   int64
 	group      string
 	partitions int
+	profile    string
 }
 
 func runProduce() {
@@ -60,6 +63,9 @@ func runProduce() {
 	flag.Int64Var(&c.lagLimit, "lag-backpressure", 0, "kafka: reject locally when group lag exceeds this (0=off)")
 	flag.StringVar(&c.group, "group", "main-cg", "kafka: consumer group to watch for backpressure")
 	flag.IntVar(&c.partitions, "partitions", 6, "kafka: partitions to spread over")
+	flag.StringVar(&c.profile, "profile", "const",
+		"arrival process: const (fixed spacing 1/rate) or nhpp:PERIOD_S:AMPLITUDE:SEED "+
+			"(Poisson arrivals with rate*(1+AMPLITUDE*sin(2*pi*t/PERIOD_S)))")
 	flag.Parse()
 	if t0 == 0 {
 		t0 = time.Now().UnixNano()
@@ -80,13 +86,54 @@ func runProduce() {
 // pacer yields the wall-clock instant at which message i is due. The schedule
 // is absolute rather than incremental, so a producer that was blocked by the
 // broker resumes on the original timeline instead of emitting a catch-up burst.
+//
+// With a variable profile the schedule is drawn once, before publishing starts,
+// from a seeded generator, so a replicate can be reproduced exactly from its
+// command line and the per-message timeline stays absolute.
 type pacer struct {
 	t0   time.Time
 	rate float64
+	offs []float64 // seconds after t0; nil for the constant profile
 }
 
 func (p pacer) due(i int64) time.Time {
+	if p.offs != nil {
+		return p.t0.Add(time.Duration(p.offs[i] * float64(time.Second)))
+	}
 	return p.t0.Add(time.Duration(float64(i) / p.rate * float64(time.Second)))
+}
+
+// newPacer returns the schedule and the number of messages it contains.
+func newPacer(c producerCfg) (pacer, int64) {
+	t0 := time.Unix(0, c.t0Ns).Add(time.Duration(c.startSec * float64(time.Second)))
+	p := pacer{t0: t0, rate: c.rate}
+	if c.profile == "" || c.profile == "const" {
+		return p, int64(math.Round(c.durSec * c.rate))
+	}
+	var period, amp float64
+	var seed uint64
+	if _, err := fmt.Sscanf(strings.ReplaceAll(c.profile, ":", " "), "nhpp %g %g %d",
+		&period, &amp, &seed); err != nil || period <= 0 || amp < 0 || amp >= 1 {
+		fatal(fmt.Errorf("bad --profile %q, want nhpp:PERIOD_S:AMPLITUDE:SEED with 0<=AMPLITUDE<1", c.profile))
+	}
+	// Non-homogeneous Poisson process by thinning (Lewis and Shedler, 1979):
+	// candidates at the peak rate, each kept with probability rate(t)/peak.
+	rng := rand.New(rand.NewPCG(seed, 0x9e3779b97f4a7c15))
+	peak := c.rate * (1 + amp)
+	offs := make([]float64, 0, int(c.durSec*c.rate*1.05)+16)
+	for t := rng.ExpFloat64() / peak; t < c.durSec; t += rng.ExpFloat64() / peak {
+		if rng.Float64()*peak <= c.rate*(1+amp*math.Sin(2*math.Pi*t/period)) {
+			offs = append(offs, t)
+		}
+	}
+	p.offs = offs
+	return p, int64(len(offs))
+}
+
+// seedBrokers splits a comma-separated bootstrap list, so a client can be
+// pointed at every broker of a cluster.
+func seedBrokers(addr string) kgo.Opt {
+	return kgo.SeedBrokers(strings.Split(addr, ",")...)
 }
 
 // msg is one scheduled message handed from the pacing goroutine to the
@@ -258,16 +305,14 @@ func produceRabbit(c producerCfg) {
 		}
 	}()
 
-	t0 := time.Unix(0, c.t0Ns)
-	p := pacer{t0: t0.Add(time.Duration(c.startSec * float64(time.Second))), rate: c.rate}
-	total := int64(math.Round(c.durSec * c.rate))
+	p, total := newPacer(c)
 	pad := make([]byte, c.size)
 	for i := range pad[headerLen:] {
 		pad[headerLen+i] = byte('a' + i%26)
 	}
 
 	ev.row(i64(time.Now().UnixNano()), "producer.start",
-		fmt.Sprintf("rate=%.0f size=%d total=%d buffer=%d", c.rate, c.size, total, bufSize))
+		fmt.Sprintf("rate=%.0f size=%d total=%d buffer=%d profile=%s", c.rate, c.size, total, bufSize, c.profile))
 	for i := int64(0); i < total; i++ {
 		if d := time.Until(p.due(i)); d > 0 {
 			time.Sleep(d)
@@ -301,7 +346,7 @@ func produceKafka(c producerCfg) {
 	defer ev.close()
 
 	cl, err := kgo.NewClient(
-		kgo.SeedBrokers(c.addr),
+		seedBrokers(c.addr),
 		kgo.DefaultProduceTopic(c.queue),
 		// We assign partitions ourselves so the load is spread evenly and
 		// reproducibly; without this franz-go would override Record.Partition.
@@ -344,16 +389,14 @@ func produceKafka(c producerCfg) {
 		}()
 	}
 
-	t0 := time.Unix(0, c.t0Ns)
-	p := pacer{t0: t0.Add(time.Duration(c.startSec * float64(time.Second))), rate: c.rate}
-	total := int64(math.Round(c.durSec * c.rate))
+	p, total := newPacer(c)
 	pad := make([]byte, c.size)
 	for i := range pad[headerLen:] {
 		pad[headerLen+i] = byte('a' + i%26)
 	}
 
 	var wg sync.WaitGroup
-	ev.row(i64(time.Now().UnixNano()), "producer.start", fmt.Sprintf("rate=%.0f size=%d total=%d", c.rate, c.size, total))
+	ev.row(i64(time.Now().UnixNano()), "producer.start", fmt.Sprintf("rate=%.0f size=%d total=%d profile=%s", c.rate, c.size, total, c.profile))
 	for i := int64(0); i < total; i++ {
 		if d := time.Until(p.due(i)); d > 0 {
 			time.Sleep(d)
