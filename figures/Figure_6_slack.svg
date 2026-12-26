@@ -121,7 +121,7 @@ L 0 3.5
      <g id="line2d_8">
       <path d="M 20.18024 151.19803 
 L 385.79976 151.19803 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_9">
       <defs>
@@ -141,7 +141,7 @@ L -3.5 0
      <g id="line2d_10">
       <path d="M 20.18024 122.631563 
 L 385.79976 122.631563 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_11">
       <g>
@@ -156,7 +156,7 @@ L 385.79976 122.631563
      <g id="line2d_12">
       <path d="M 20.18024 94.065097 
 L 385.79976 94.065097 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_13">
       <g>
@@ -171,7 +171,7 @@ L 385.79976 94.065097
      <g id="line2d_14">
       <path d="M 20.18024 65.49863 
 L 385.79976 65.49863 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_15">
       <g>
@@ -179,14 +179,14 @@ L 385.79976 65.49863
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="13.18024" y="68.537693" transform="rotate(-0 13.18024 68.537693)">15</text>
+      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="13.18024" y="68.537692" transform="rotate(-0 13.18024 68.537692)">15</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_16">
       <path d="M 20.18024 36.932163 
 L 385.79976 36.932163 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e6e5e0; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_17">
       <g>
@@ -201,7 +201,7 @@ L 385.79976 36.932163
    <g id="line2d_18">
     <path d="M 263.926587 151.19803 
 L 263.926587 14.07899 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke-dasharray: 3.2,1.6; stroke-dashoffset: 0; stroke: #52514e; stroke-width: 0.8"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke-dasharray: 3.2,1.6; stroke-dashoffset: 0; stroke: #52514e; stroke-width: 0.8"/>
    </g>
    <g id="line2d_19">
     <path d="M 20.18024 151.19803 
@@ -241,7 +241,7 @@ L 295.884441 23.663611
 L 308.342588 23.60305 
 L 385.79976 23.16027 
 L 385.79976 23.16027 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #e87ba4; stroke-width: 1.4; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #e87ba4; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
    <g id="line2d_20">
     <path d="M 20.18024 151.19803 
@@ -273,7 +273,7 @@ L 337.050491 23.828154
 L 346.800345 23.803015 
 L 385.79976 23.56877 
 L 385.79976 23.56877 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #6250d6; stroke-width: 1.4; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #6250d6; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
    <g id="line2d_21">
     <path d="M 20.18024 151.19803 
@@ -302,7 +302,7 @@ L 374.966589 32.171847
 L 381.466492 32.049012 
 L 385.79976 32.013018 
 L 385.79976 32.013018 
-" clip-path="url(#p1ecb19d683)" style="fill: none; stroke: #1baf7a; stroke-width: 1.4; stroke-linecap: square"/>
+" clip-path="url(#pc4b56a47b9)" style="fill: none; stroke: #1baf7a; stroke-width: 1.4; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 20.18024 151.19803 
@@ -352,7 +352,7 @@ L 261.46 189.678125
   </g>
  </g>
  <defs>
-  <clipPath id="p1ecb19d683">
+  <clipPath id="pc4b56a47b9">
    <rect x="20.18024" y="14.07899" width="365.61952" height="137.11904"/>
   </clipPath>
  </defs>
