@@ -1,0 +1,48 @@
+run                                              rows  removed checks
+K-C1-rf3-cluster_f5_s360_A_r1                  660000        0 ok  (1 s without a broker sample)
+K-C1-rf3-cluster_f5_s360_A_r2                  660000        0 ok  (1 s without a broker sample)
+K-C1-rf3-cluster_f5_s360_A_r3                  660000        0 ok  (1 s without a broker sample)
+K-C4-rf3-cluster-kill_f5_s360_A_r1             660000        0 ok  (10 s without a broker sample)
+K-C4-rf3-cluster-kill_f5_s360_A_r2             660000        0 ok  (10 s without a broker sample)
+K-C4-rf3-cluster-kill_f5_s360_A_r3             660000        0 ok  (13 s without a broker sample)
+K-C4-rf3-cluster_f5_s360_A_r1                  660000        0 ok  (1 s without a broker sample)
+K-C4-rf3-cluster_f5_s360_A_r2                  660000        0 ok  (1 s without a broker sample)
+K-C4-rf3-cluster_f5_s360_A_r3                  660000        0 ok  (1 s without a broker sample)
+R-C1-quorum-cluster-mem_f5_s360_A_r1           660000        0 ok
+R-C1-quorum-cluster-mem_f5_s360_A_r2           660000        0 ok
+R-C1-quorum-cluster-mem_f5_s360_A_r3           660000        0 ok
+R-C1-quorum-cluster_f5_s360_A_r1               660000        0 ok
+R-C1-quorum-cluster_f5_s360_A_r2               660000        0 ok
+R-C1-quorum-cluster_f5_s360_A_r3               660000        0 ok
+R-C11-prefetch4-eq4_f5_s360_A_r1               660000        0 ok
+R-C11-prefetch4-eq4_f5_s360_A_r2               660000        0 ok
+R-C11-prefetch4-eq4_f5_s360_A_r3               660000        0 ok
+R-C11-prefetch4_f5_s360_A_r1                   660000        0 ok
+R-C11-prefetch4_f5_s360_A_r2                   660000        0 ok
+R-C11-prefetch4_f5_s360_A_r3                   660000        0 ok
+R-C11-variable_f5_s360_A_r1                    658428        0 ok
+R-C11-variable_f5_s360_A_r2                    659984        0 ok
+R-C11-variable_f5_s360_A_r3                    659245        1 ok
+R-C12-prefetch4_f5_s360_A_r1                   660000   156352 ok
+R-C12-prefetch4_f5_s360_A_r2                   660000   156350 ok
+R-C12-prefetch4_f5_s360_A_r3                   660000   156421 ok
+R-C12-variable_f5_s360_A_r1                    658428   155753 ok
+R-C12-variable_f5_s360_A_r2                    659984   156160 ok
+R-C12-variable_f5_s360_A_r3                    659245   156646 ok
+R-C2-variable_f5_s360_A_r1                     658428   191498 ok
+R-C2-variable_f5_s360_A_r2                     659984   191910 ok
+R-C2-variable_f5_s360_A_r3                     659245   192396 ok
+R-C5-quorum-cluster-kill_f5_s360_A_r1          660000    12248 ok
+R-C5-quorum-cluster-kill_f5_s360_A_r2          660000    12221 ok
+R-C5-quorum-cluster-kill_f5_s360_A_r3          660000    12145 ok
+R-C5-quorum-cluster-mem_f5_s360_A_r1           660000    12136 ok
+R-C5-quorum-cluster-mem_f5_s360_A_r2           660000    12227 ok
+R-C5-quorum-cluster-mem_f5_s360_A_r3           660000    12254 ok
+R-C5-quorum-cluster_f5_s360_A_r1               660000    12229 ok
+R-C5-quorum-cluster_f5_s360_A_r2               660000    12135 ok
+R-C5-quorum-cluster_f5_s360_A_r3               660000    12272 ok
+R-C5-variable_f5_s360_A_r1                     658428    15000 ok
+R-C5-variable_f5_s360_A_r2                     659984    14998 ok
+R-C5-variable_f5_s360_A_r3                     659245    15000 ok
+
+45 run(s) checked, 0 with problems

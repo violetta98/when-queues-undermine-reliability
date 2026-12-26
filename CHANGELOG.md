@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.2 — replication, node failure, prefetch and variable arrivals
+
+Adds 45 EC2 runs (Section 5.8 and Table 8 of the manuscript). The 48 EC2 and
+51 laptop runs of 1.0 and 1.1 are unchanged, and so are `data/ec2-runs.csv`,
+`data/laptop-runs.csv` and every table they produce.
+
+Added
+
+- Cluster arms `R-C1-quorum-cluster`, `R-C5-quorum-cluster` (three RabbitMQ
+  nodes, quorum queues, 64 MiB write-ahead log, 2 GiB disk headroom per node)
+  and `K-C1-rf3-cluster`, `K-C4-rf3-cluster` (three KRaft brokers,
+  replication factor 3, `min.insync.replicas` = 2, `acks=all`).
+- Memory arms `R-C1-quorum-cluster-mem`, `R-C5-quorum-cluster-mem`: the
+  RabbitMQ cluster with a 450 MiB memory watermark, so that the unbounded
+  backlog reaches a resource limit.
+- Node-failure arms `R-C5-quorum-cluster-kill`, `K-C4-rf3-cluster-kill`: one
+  node is killed 180 s into the run (120 s into the slowdown) and restarted
+  at 300 s; `node.kill` and `node.start` are logged in `events.jsonl`.
+- Prefetch arms `R-C11-prefetch4`, `R-C11-prefetch4-eq4`, `R-C12-prefetch4`
+  (prefetch 400 at 100 workers; the `eq4` limit is Equation 4 recomputed for
+  the new prefetch).
+- Variable-arrival arms `R-C2-variable`, `R-C5-variable`, `R-C11-variable`,
+  `R-C12-variable`: non-homogeneous Poisson arrivals at
+  1000(1 + 0.5 sin(2πt/60)) msg/s, seeded by the repetition number.
+- `harness/produce.go`: `--profile const|nhpp:PERIOD:AMP:SEED`, with
+  `harness/pacer_test.go`; comma-separated broker lists for clusters.
+- `orchestrator/`: multi-node RabbitMQ and Kafka start-up, per-node data
+  directories (`QLAB_DATA_DIRS`), per-node disk and memory samples
+  (`cluster_nodes.csv`), prefetch and arrival profile in the manifest,
+  a per-arm memory watermark (`mem_watermark`) and node kill/restart
+  (`node_kill`); `matrix.py` plans `cluster`, `cluster-mem`, `cluster-kill`,
+  `prefetch` and `variable`.
+- `analysis/extension.py` → `data/tables/table_rev12.csv` (Table 8) and
+  `table_rev12_cluster_nodes.csv`.
+- `RUNLOG-ec2-rev12.md`: hosts, instance types and timings of the new runs.
+- `verification/verify-ec2-rev12.txt`: the independent verifier on all 45
+  runs (45 of 45 pass).
+
+Changed
+
+- `analysis/postrun.py`: case descriptions of the new arms.
+- `analysis/verify.py`: under a variable profile the expected row count is the
+  producer's logged total, checked to be within 1% of the mean, and the
+  warm-up rate check is skipped.
+- `cloud/launch.sh`: `PLAN` and `QLAB_DATA_DIRS`; local datasets are left out
+  of the upload.
+- README and CITATION.cff: new manuscript title, Table 8 and 9 sources, the
+  extension archives of the Zenodo dataset.
+
 ## 1.1 — revision of the manuscript
 
 Analysis only. No run was added or changed, and `data/ec2-runs.csv`,

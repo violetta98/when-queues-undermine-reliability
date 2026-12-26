@@ -129,6 +129,20 @@ CASE_PURPOSE = {
     "K-C4-rf3-cluster": (
         "K-C4 on three brokers, replication factor 3, min.insync.replicas 2, acks=all.",
         "Revision 1.2: replicated deployment"),
+    "R-C1-quorum-cluster-mem": (
+        "R-C1 on the quorum cluster with a 450 MiB memory watermark, the limit "
+        "an unbounded quorum queue actually reaches. Tests whether the "
+        "cluster-wide publisher block and the harm to the neighbour reappear.",
+        "Revision 1.2: resource limit on a replicated deployment"),
+    "R-C5-quorum-cluster-mem": (
+        "R-C5 on the quorum cluster with the same 450 MiB watermark.",
+        "Revision 1.2: the recommended combination under the same limit"),
+    "R-C5-quorum-cluster-kill": (
+        "R-C5 on the quorum cluster with one follower killed 180-300 s.",
+        "Revision 1.2: node failure during the slowdown"),
+    "K-C4-rf3-cluster-kill": (
+        "K-C4 on three brokers with broker 3 killed 180-300 s.",
+        "Revision 1.2: node failure during the slowdown"),
     "R-C11-prefetch4": (
         "R-C11's bound with prefetch 400 instead of 200. Equation 5 predicts the "
         "worst case moves to (23700 + 400) / 399 = 60.4 s, past the deadline.",
@@ -534,7 +548,8 @@ def caveats(manifest, summary, rows, target_rate, achieved_pub):
     total = max(s["conservation"]["produced_rows"], 1)
     out = []
 
-    class1 = m["config"] in ("R-C1-unbounded", "R-C6-quorum-unbounded", "R-C1-quorum-cluster")
+    class1 = m["config"] in ("R-C1-unbounded", "R-C6-quorum-unbounded", "R-C1-quorum-cluster",
+                              "R-C1-quorum-cluster-mem")
     if class1 and not s.get("alarm_episodes"):
         out.append("The backlog never reached the broker's resource limit in this run, so it "
                    "does NOT exercise the resource-exhaustion failure. A low loss figure here "

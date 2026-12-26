@@ -191,6 +191,18 @@ three runs, and `non_delivery_known_to_producer_pct` is
 `(nacked + rejected_local_bp + shed) / (produced − processed_useful)`, median
 over runs.
 
+`data/tables/table_rev12.csv` is Table 8 (version 1.2), one row per
+configuration, medians over three runs, written by `analysis/extension.py`.
+Shares are percentages of publish attempts as in `ec2-runs.csv`;
+`time_to_alarm_s` and `alarm_seconds` count any resource alarm, disk or
+memory, on any node; `nbr_confirm_p99_*_ms` is the neighbour's publish-confirm
+p99 before and during the slowdown; `worst_slack_s` (with its range over runs)
+is the smallest slack to the deadline on the queue under test, and
+`eq5_worst_slack_s` the slack predicted by Equation 5 for the limits sized from
+Equation 4. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
+node, the peak disk use above its start value, the peak memory, and the number
+of one-second samples with a disk or memory alarm.
+
 ## The operator purge
 
 When the disk alarm has been active for 60 seconds of *accumulated* — not

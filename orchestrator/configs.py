@@ -86,18 +86,16 @@ def length_bound(factor: float) -> int:
 
 
 # Quorum queues write every message to a shared write-ahead log and then to
-# per-queue segment files, and a smoke test showed the segments were not
-# reclaimed within the run: after a 120 s slowdown each node still held about
-# 230 MiB with the queue empty. Their disk use therefore follows cumulative
-# writes rather than queue depth, so the 60 MiB headroom that scales the
-# classic-queue alarm would raise it for any quorum queue, bounded or not,
-# and measure the testbed rather than the queue. Each node instead gets 2 GiB,
-# the order of a production margin, and per-node disk use is recorded every
-# second (cluster_nodes.csv), so that time to alarm can be computed for any
-# headroom from the measured growth rate, as for the classic queues. The log is
-# capped at 64 MiB (raft.wal_max_size_bytes, the documented setting for small
-# nodes): at the 512 MiB default it is held in memory and would trip the
-# memory watermark of a 1 GiB node first.
+# per-queue segment files, and their disk use does not follow queue depth the
+# way classic queues' does. In a laptop smoke test on tmpfs the segments were
+# not reclaimed within the run and a 60 MiB headroom raised the disk alarm for a
+# bounded queue at low depth, which would have measured the testbed rather than
+# the queue. Each node therefore gets 2 GiB, the order of a production margin,
+# and per-node disk and memory are recorded every second (cluster_nodes.csv),
+# so the margin each resource actually needed is reported rather than chosen.
+# The log is capped at 64 MiB (raft.wal_max_size_bytes, the documented setting
+# for small nodes): at the 512 MiB default it is held in memory and would trip
+# the memory watermark of a 1 GiB node at once.
 QQ_WAL_BYTES = 64 * 1024 * 1024
 QQ_HEADROOM_BYTES = 2 * 1024 ** 3
 QQ_CONF = f"raft.wal_max_size_bytes = {QQ_WAL_BYTES}"
@@ -366,6 +364,78 @@ CONFIGS = {
         deadline_check=True,
         lag_bp=0,
         cluster=3,
+    ),
+    # (a2) The resource limit on a cluster. On quorum queues the disk use of
+    # a node follows the write-ahead log and segment compaction, not the
+    # backlog: in the R-C1/R-C5 cluster runs both arms swung between 0 and
+    # about 400 MiB per node, so a disk threshold cannot separate them. Memory
+    # does: the unbounded queue grew past 650 MiB on every node while the
+    # bounded one stayed near 300 MiB. A 450 MiB watermark is therefore the
+    # cluster analogue of the 60 MiB disk headroom on a single node.
+    "R-C1-quorum-cluster-mem": dict(
+        disk_headroom_bytes=QQ_HEADROOM_BYTES,
+        rabbit_conf=QQ_CONF,
+        mem_watermark="450MiB",
+        broker="rabbit",
+        label="unbounded, quorum queue, 3-node cluster, 450 MiB memory watermark",
+        queue_args={"x-queue-type": "quorum",
+                    "x-queue-leader-locator": "client-local"},
+        nbr_queue_args={"x-queue-type": "quorum",
+                        "x-queue-leader-locator": "client-local"},
+        deadline_check=False,
+        operator_purge=True,
+        cluster=3,
+    ),
+    "R-C5-quorum-cluster-mem": dict(
+        disk_headroom_bytes=QQ_HEADROOM_BYTES,
+        rabbit_conf=QQ_CONF,
+        mem_watermark="450MiB",
+        broker="rabbit",
+        label="R-C5, quorum queue, 3-node cluster, 450 MiB memory watermark",
+        queue_args={
+            "x-queue-type": "quorum",
+            "x-queue-leader-locator": "client-local",
+            "x-message-ttl": AGE_BOUND_MS,
+            "x-max-length": "L",
+            "x-overflow": "reject-publish",
+        },
+        nbr_queue_args={"x-queue-type": "quorum",
+                        "x-queue-leader-locator": "client-local"},
+        deadline_check=True,
+        operator_purge=True,
+        cluster=3,
+    ),
+    # (a3) A node failure during the slowdown. One follower (never the node the
+    # clients use, which leads the RabbitMQ queues) is killed 120 s into the
+    # slowdown and started again 120 s later. A majority stays up, so confirms
+    # continue; the question is whether the bound still decides what is lost.
+    "R-C5-quorum-cluster-kill": dict(
+        disk_headroom_bytes=QQ_HEADROOM_BYTES,
+        rabbit_conf=QQ_CONF,
+        broker="rabbit",
+        label="R-C5, quorum queue, 3-node cluster, follower killed 180-300 s",
+        queue_args={
+            "x-queue-type": "quorum",
+            "x-queue-leader-locator": "client-local",
+            "x-message-ttl": AGE_BOUND_MS,
+            "x-max-length": "L",
+            "x-overflow": "reject-publish",
+        },
+        nbr_queue_args={"x-queue-type": "quorum",
+                        "x-queue-leader-locator": "client-local"},
+        deadline_check=True,
+        operator_purge=True,
+        cluster=3,
+        node_kill=(1, 180.0, 300.0),
+    ),
+    "K-C4-rf3-cluster-kill": dict(
+        broker="kafka",
+        label="K-C4 on 3 brokers, RF 3, broker 3 killed 180-300 s",
+        topic_config={"retention.ms": "604800000", "segment.bytes": "67108864"},
+        deadline_check=True,
+        lag_bp=0,
+        cluster=3,
+        node_kill=(2, 180.0, 300.0),
     ),
     # (b) A second prefetch-to-worker ratio. Prefetch 400 for 100 workers
     # instead of 200. Equation 5 was fitted where P/W = 2; these arms test its

@@ -161,6 +161,8 @@ def plan_core():
 CLUSTER = ["R-C1-quorum-cluster", "R-C5-quorum-cluster",
            "K-C1-rf3-cluster", "K-C4-rf3-cluster"]
 PREFETCH = ["R-C11-prefetch4", "R-C11-prefetch4-eq4", "R-C12-prefetch4"]
+CLUSTER_MEM = ["R-C1-quorum-cluster-mem", "R-C5-quorum-cluster-mem"]
+CLUSTER_KILL = ["R-C5-quorum-cluster-kill", "K-C4-rf3-cluster-kill"]
 VARIABLE = ["R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable"]
 
 
@@ -178,7 +180,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", default="core",
                     choices=["core", "robustness", "paper", "correct",
-                             "cluster", "prefetch", "variable"])
+                             "cluster", "prefetch", "variable",
+                             "cluster-mem", "cluster-kill"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--settle", type=float, default=8.0,
                     help="seconds to let the host settle between runs")
@@ -189,7 +192,9 @@ def main():
             "correct": plan_correct,
             "cluster": plan_block(CLUSTER),
             "prefetch": plan_block(PREFETCH),
-            "variable": plan_block(VARIABLE)}.get(args.plan, plan_core)()
+            "variable": plan_block(VARIABLE),
+            "cluster-mem": plan_block(CLUSTER_MEM),
+            "cluster-kill": plan_block(CLUSTER_KILL)}.get(args.plan, plan_core)()
     todo = [j for j in jobs if not (RUNS / f"{run_id(j)}.timeline.csv").exists()]
     est = sum(EST_MIN[j["scenario"]] for j in todo)
     print(f"{len(jobs)} runs in plan, {len(jobs) - len(todo)} already done, "

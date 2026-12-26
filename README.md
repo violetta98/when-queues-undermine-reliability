@@ -2,9 +2,10 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23867134.svg)](https://doi.org/10.5281/zenodo.23867134)
 
-Code, configurations and data behind *When Queues Undermine Reliability: A
-Deadline-Aware Experimental Study of Message Backlogs in RabbitMQ and Kafka*
-(manuscript under review).
+Code, configurations and data behind *Bounding Message Queues in
+Service-Oriented Software: A Deadline-Aware Empirical Study of RabbitMQ and
+Kafka* (manuscript under review; earlier working title *When Queues Undermine
+Reliability*).
 
 Table and section numbers below follow the submitted manuscript. The CSV files
 in `data/tables/` keep the names of version 1.0, so `table3_outcomes.csv` holds
@@ -18,7 +19,12 @@ minutes. Twelve bounding configurations were run three times each on an
 EC2 instance, with a short-slowdown scenario and a tenfold slowdown
 on top — 48 runs. The same configurations were run earlier on a laptop, 51 runs
 in total. Every one of the 27.9 million publish attempts ends in exactly one of
-ten accounted states.
+ten accounted states. Version 1.2 adds 45 EC2 runs (Section 5.8 of the
+manuscript): R1, R5, K1 and K4 on three-node clusters (RabbitMQ quorum queues,
+Kafka replication factor 3), R1 and R5 on the cluster with a 450 MiB memory
+watermark, R5 and K4 with one node killed and restarted during the slowdown,
+R11 and R12 at prefetch 400, and R2, R5, R11 and R12 under variable Poisson
+arrivals.
 
 Every table and figure in the paper can be rebuilt from what is here plus the
 Zenodo dataset this points at. Some figures quoted in the running text come from
@@ -201,6 +207,16 @@ cd ..
 python3 tools/unpack_dataset.py dataset
 ```
 
+The 45 runs of Section 5.8 (version 1.2) are in two further archives of the
+same Zenodo record, `ec2-ext-runs.zip` and `ec2-ext-work.zip`, in the latest
+version of the concept DOI above. Table 8 rebuilds from them with
+
+```
+mkdir -p ext && unzip -q dataset/ec2-ext-runs.zip -d ext && unzip -q dataset/ec2-ext-work.zip -d ext
+python3 analysis/extension.py --runs ext/runs --work ext/work
+QLAB_RUNS=ext/runs QLAB_WORK=ext/work python3 analysis/verify.py
+```
+
 `unpack_dataset.py` hardlinks the files into `runs-aws/`, `runs/`, `work-aws/`
 and `work/`, the flat layout the analysis scripts read, so nothing is stored
 twice. Pass `--copy` if the dataset sits on another filesystem.
@@ -218,6 +234,7 @@ pip install -r requirements.txt
 python3 analysis/paper_tables.py --print       # Tables 4-7
 python3 analysis/fluid_model.py                # Table A1
 python3 analysis/derived.py                    # Table A2, Sections 5.1, 5.5, 5.7
+python3 analysis/extension.py --runs ext/runs --work ext/work   # Table 8
 python3 analysis/make_figures.py               # Figures 1-6 and A1 -> figures/
 QLAB_RUNS=runs-aws QLAB_WORK=work-aws python3 analysis/verify.py
 ```
@@ -245,7 +262,8 @@ laptop set (`runs/`, `work/`), so the EC2 numbers need them set as above.
 | Table 5 (moment of removal) | per-message records, EC2 | `analysis/paper_tables.py` → `table4_removal_moment.csv` |
 | Table 6 (worst-case slack) | per-message records, both testbeds | `analysis/paper_tables.py` → `table5_slack.csv` |
 | Table 7 (short slowdown) | `data/ec2-runs.csv`, scenario B | `analysis/paper_tables.py` → `table6_short_slowdown.csv` |
-| Table 8 (rules) | — | derived from Sections 5.2–5.6 |
+| Table 8 (replication, node failure, prefetch, variable arrivals) | 45 EC2 runs of version 1.2 (Zenodo) | `analysis/extension.py` → `data/tables/table_rev12.csv`, `table_rev12_cluster_nodes.csv` |
+| Table 9 (rules) | — | derived from Sections 5.2–5.8 |
 | Table A1 (model against measurement) | `data/ec2-runs.csv`, `data/tables/` | `analysis/fluid_model.py` → `tableA1_model_check.csv` |
 | Table A2 (derived indicators) | `data/ec2-runs.csv`, `lateness_ec2.csv` | `analysis/derived.py` → `tableA2_derived.csv` |
 | Equation 5 (worst-case time in system) | `service_and_fill_ec2.csv`, `table5_slack.csv` | `analysis/fluid_model.py`, last four rows of Table A1 |
