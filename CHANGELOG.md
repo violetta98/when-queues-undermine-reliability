@@ -3,7 +3,8 @@
 ## 1.1 — revision of the manuscript
 
 Analysis only. No run was added or changed, and `data/ec2-runs.csv`,
-`data/laptop-runs.csv` and Tables 3–6 are byte-identical to 1.0.
+`data/laptop-runs.csv` and the run-level tables (`table3`–`table6` CSVs) are
+byte-identical to 1.0.
 
 Added
 
@@ -28,6 +29,10 @@ Changed
 - README: the 0.16 s under reject-publish is explained; K3 and K7 are reported
   in the paper; the table of sources lists Tables A1, A2, Equation 5 and the
   numbers quoted in the text.
+- Table numbers in the READMEs and the data dictionary follow the submitted
+  manuscript, which adds a positioning table as Table 1, so Tables 3–7 of the
+  earlier draft are Tables 4–8. CSV file names are unchanged. The manuscript
+  title in `README.md` and `CITATION.cff` is updated, and `venv/` is ignored.
 - `requirements.txt`: numpy and pandas for the two scripts that read the
   per-message records.
 

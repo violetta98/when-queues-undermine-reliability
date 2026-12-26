@@ -23,8 +23,8 @@ keywords:
   - cloud services
 preferred-citation:
   type: article
-  title: "When Queues Undermine Reliability: An Experimental Study of Message
-    Backlogs in RabbitMQ and Kafka"
+  title: "When Queues Undermine Reliability: A Deadline-Aware Experimental Study
+    of Message Backlogs in RabbitMQ and Kafka"
   authors:
     - family-names: Pidvolotska
       given-names: Violetta

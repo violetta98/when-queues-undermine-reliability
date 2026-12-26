@@ -47,7 +47,7 @@ The three refusal-like states are distinct and the paper keeps them apart.
 *Refused* means the publisher was told — by the broker (`nacked`) or by its own
 backpressure (`rejected_local_bp`). *Shed* means the producer dropped the
 message from its own buffer with no per-message signal. Figure 2 merges all
-three into one bar; Table 3 keeps them in separate columns.
+three into one bar; Table 4 keeps them in separate columns.
 
 ## Derived metrics
 
@@ -68,7 +68,7 @@ of the work, and at a soft deadline it must be read together with the lateness
 distribution: R3's 15.80% are late by a median of 0.63 s, K1's 64.28% by 78.89 s.
 
 **Slack to the deadline** = `deadline_ns - t_done_ns`, in seconds, positive when
-the handler finished before the deadline. Table 5 reports the *worst case*: the
+the handler finished before the deadline. Table 6 reports the *worst case*: the
 minimum over all deliveries in a run, then the median of those minima over the
 three runs, with the range across runs in parentheses. It is not pooled across
 runs before the median is taken — the sizing argument is about the worst case a
@@ -158,7 +158,7 @@ themselves; the reconstruction assumes TTL removes exactly at expiry, which is
 why R5's spread is partly zero by construction. The instant is cross-checked
 independently: the reconstruction puts the first TTL removal at 150.1 s, and the
 producer's refusals drop from 600/s to a few dozen in the same second. That
-check resolves to one second, so Table 4 says "< 1" rather than zero.
+check resolves to one second, so Table 5 says "< 1" rather than zero.
 
 ## Tables added with the revised manuscript
 

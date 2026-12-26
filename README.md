@@ -2,8 +2,14 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23867134.svg)](https://doi.org/10.5281/zenodo.23867134)
 
-Code, configurations and data behind *When Queues Undermine Reliability: An
-Experimental Study of Message Backlogs in RabbitMQ and Kafka* (under review).
+Code, configurations and data behind *When Queues Undermine Reliability: A
+Deadline-Aware Experimental Study of Message Backlogs in RabbitMQ and Kafka*
+(manuscript under review).
+
+Table and section numbers below follow the submitted manuscript. The CSV files
+in `data/tables/` keep the names of version 1.0, so `table3_outcomes.csv` holds
+Table 4 of the manuscript, `table4_removal_moment.csv` Table 5,
+`table5_slack.csv` Table 6 and `table6_short_slowdown.csv` Table 7.
 
 The experiment asks what a message queue is worth when the consumer does not
 fail but slows down for minutes. A producer publishes 1000 messages/s of 1 KiB,
@@ -139,7 +145,7 @@ publishes refused where the producer can see them.
 ```
 analysis/        scripts that turn runs into the paper's tables and figures
   analyze.py       per-run metrics -> runs.csv
-  paper_tables.py  runs -> data/tables/*.csv (Tables 3-6)
+  paper_tables.py  runs -> data/tables/*.csv (Tables 4-7)
   per_message.py   per-message records -> service times, fill-phase regression,
                    lateness (Section 5.5, Table A2)
   fluid_model.py   cohort simulation of the fluid model and Equation 5 (Table A1)
@@ -158,7 +164,7 @@ data/
   ec2-runs.csv     one row per run, 48 rows, all metrics
   laptop-runs.csv  one row per run, 51 rows
   figdata.json     series behind Figures 3, 5 and 6, written by figdata.py
-  tables/          Tables 3-6, A1 and A2 as CSV, with the per-run service
+  tables/          Tables 4-7, A1 and A2 as CSV, with the per-run service
                    times and regressions they rest on
 verification/    verify.py output for both testbeds
 figures/         the figures as they appear in the paper
@@ -170,13 +176,13 @@ in the Zenodo dataset (see *Getting the data*) and unpack into `runs-aws/` and
 
 ## Getting the data
 
-Tables 3, 6, A1 and A2 and all figures rebuild from `data/` alone, because the
-per-message extracts they need are committed. Tables 4 and 5 and the extracts
+Tables 4, 7, A1 and A2 and all figures rebuild from `data/` alone, because the
+per-message extracts they need are committed. Tables 5 and 6 and the extracts
 themselves need the per-message records, archived at Zenodo under
 [10.5281/zenodo.23866087](https://doi.org/10.5281/zenodo.23866087) (CC BY 4.0).
 
 The record holds four archives. `ec2-runs.zip` (1.2 GB) is enough for every
-table and figure except the laptop rows of Table 5, which need
+table and figure except the laptop rows of Table 6, which need
 `laptop-runs.zip` (1.3 GB). The two `work` archives are a few megabytes each
 and hold the broker logs, the one-second metric samples and the orchestrator
 events — the only source for the alarm episode counts, the queue depth at each
@@ -209,7 +215,7 @@ computed over `main` only.
 
 ```
 pip install -r requirements.txt
-python3 analysis/paper_tables.py --print       # Tables 3-6
+python3 analysis/paper_tables.py --print       # Tables 4-7
 python3 analysis/fluid_model.py                # Table A1
 python3 analysis/derived.py                    # Table A2, Sections 5.1, 5.5, 5.7
 python3 analysis/make_figures.py               # Figures 1-6 and A1 -> figures/
@@ -232,13 +238,14 @@ laptop set (`runs/`, `work/`), so the EC2 numbers need them set as above.
 
 | In the paper | Data | Command |
 |---|---|---|
-| Table 1 (classes of bounds) | — | conceptual, nothing to recompute |
-| Table 2 (configurations) | `orchestrator/configs.py` | — |
-| Table 3 (long slowdown) | `data/ec2-runs.csv` | `analysis/paper_tables.py` → `data/tables/table3_outcomes.csv` |
-| Table 4 (moment of removal) | per-message records, EC2 | `analysis/paper_tables.py` → `table4_removal_moment.csv` |
-| Table 5 (worst-case slack) | per-message records, both testbeds | `analysis/paper_tables.py` → `table5_slack.csv` |
-| Table 6 (short slowdown) | `data/ec2-runs.csv`, scenario B | `analysis/paper_tables.py` → `table6_short_slowdown.csv` |
-| Table 7 (rules) | — | derived from Sections 5.2–5.6 |
+| Table 1 (positioning against prior work) | — | literature, nothing to recompute |
+| Table 2 (classes of bounds) | — | conceptual, nothing to recompute |
+| Table 3 (configurations) | `orchestrator/configs.py` | — |
+| Table 4 (long slowdown) | `data/ec2-runs.csv` | `analysis/paper_tables.py` → `data/tables/table3_outcomes.csv` |
+| Table 5 (moment of removal) | per-message records, EC2 | `analysis/paper_tables.py` → `table4_removal_moment.csv` |
+| Table 6 (worst-case slack) | per-message records, both testbeds | `analysis/paper_tables.py` → `table5_slack.csv` |
+| Table 7 (short slowdown) | `data/ec2-runs.csv`, scenario B | `analysis/paper_tables.py` → `table6_short_slowdown.csv` |
+| Table 8 (rules) | — | derived from Sections 5.2–5.6 |
 | Table A1 (model against measurement) | `data/ec2-runs.csv`, `data/tables/` | `analysis/fluid_model.py` → `tableA1_model_check.csv` |
 | Table A2 (derived indicators) | `data/ec2-runs.csv`, `lateness_ec2.csv` | `analysis/derived.py` → `tableA2_derived.csv` |
 | Equation 5 (worst-case time in system) | `service_and_fill_ec2.csv`, `table5_slack.csv` | `analysis/fluid_model.py`, last four rows of Table A1 |
@@ -364,7 +371,7 @@ machine in every run. The slowdown was varied at two points, the duration at
 two, the message size not at all. Retry storms, which raise the arrival rate
 exactly when service capacity drops, are not modelled, and the operator purge is
 a harness policy rather than broker behaviour — it produces all of R1's and R9's
-useful loss. Section 6.3 of the paper states these in full.
+useful loss. Section 6.4 of the paper states these in full.
 
 ## Before republishing
 

@@ -21,3 +21,7 @@ __pycache__/
 # Compiled harness binaries; build with harness/build.sh
 harness/qlab
 harness/qlab-linux-amd64
+
+# Local Python environment
+venv/
+.venv/

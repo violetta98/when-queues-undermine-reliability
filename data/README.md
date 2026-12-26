@@ -8,10 +8,10 @@ are too large for git and live at
 |---|---|---|
 | `ec2-runs.csv` | 48 | one row per run on the EC2 testbed, every metric |
 | `laptop-runs.csv` | 51 | the same for the laptop testbed |
-| `tables/table3_outcomes.csv` | 12 | Table 3 of the paper: outcomes of the long slowdown |
-| `tables/table4_removal_moment.csv` | 8 | Table 4: when each bound removed a message |
-| `tables/table5_slack.csv` | 8 | Table 5: worst-case slack to the deadline, both testbeds |
-| `tables/table6_short_slowdown.csv` | 3 | Table 6: the 90 s peak |
+| `tables/table3_outcomes.csv` | 12 | Table 4 of the paper: outcomes of the long slowdown |
+| `tables/table4_removal_moment.csv` | 8 | Table 5: when each bound removed a message |
+| `tables/table5_slack.csv` | 8 | Table 6: worst-case slack to the deadline, both testbeds |
+| `tables/table6_short_slowdown.csv` | 3 | Table 7: the 90 s peak |
 | `tables/tableA1_model_check.csv` | 18 | Table A1: fluid model and Equation 5 against measurement |
 | `tables/tableA2_derived.csv` | 12 | Table A2: on-time range, gap to the ceiling, non-delivery known to the producer, lateness, handler time |
 | `tables/service_and_fill_ec2.csv` | 48 | per EC2 run: service times, completion rate, fill-phase regression, worst slack, lateness |
@@ -24,8 +24,8 @@ prints, rebuilt by `analysis/paper_tables.py`. They are committed rather than
 generated on demand so that a reviewer can compare a number against the paper
 without downloading 2.6 GB first.
 
-Tables 3 and 6 come from the per-run summaries alone, so they rebuild from this
-directory. Tables 4 and 5 need the per-message records. Tables A1 and A2
+Tables 4 and 7 come from the per-run summaries alone, so they rebuild from this
+directory. Tables 5 and 6 need the per-message records. Tables A1 and A2
 rebuild from this directory as well, because the two per-message extracts they
 read, `service_and_fill_ec2.csv` and `lateness_ec2.csv`, are committed;
 `analysis/per_message.py` regenerates those from the dataset.
