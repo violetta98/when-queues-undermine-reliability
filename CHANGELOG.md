@@ -33,6 +33,8 @@ Changed
   manuscript, which adds a positioning table as Table 1, so Tables 3–7 of the
   earlier draft are Tables 4–8. CSV file names are unchanged. The manuscript
   title in `README.md` and `CITATION.cff` is updated, and `venv/` is ignored.
+- `harness/produce.go`: removed an unused `os` import that stopped
+  `go build` and `go vet`; the compiled harness behaves as before.
 - `requirements.txt`: numpy and pandas for the two scripts that read the
   per-message records.
 
