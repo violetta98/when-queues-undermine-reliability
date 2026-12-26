@@ -37,7 +37,7 @@ func runProbeKafka() {
 	fatal(err)
 	defer w.close()
 
-	cl, err := kgo.NewClient(kgo.SeedBrokers(addr))
+	cl, err := kgo.NewClient(seedBrokers(addr))
 	fatal(err)
 	defer cl.Close()
 	adm := kadm.NewClient(cl)

@@ -68,3 +68,20 @@ zero bytes.
 The primary set is `runs-aws/` and `work-aws/`; `runs/` and `work/` are the
 laptop set. The analysis scripts default to the laptop set and take the EC2 one
 through `QLAB_RUNS` / `QLAB_WORK`, so neither directory is ever renamed.
+
+## Version 1.2: the runs of Section 5.8
+
+45 further EC2 runs, three per configuration, on three instances started for
+the purpose on 26 December 2026 and terminated after the runs (Ubuntu 24.04,
+the same container images by digest; `RUNLOG-ec2-rev12.md` lists hosts and
+times). They are not mixed with `runs-aws/`; the Zenodo record keeps them in
+`ec2-ext-runs.zip` and `ec2-ext-work.zip`.
+
+| Block | Instance | Runs |
+|---|---|---|
+| clusters, memory watermark | m6i.8xlarge (32 vCPU), us-east-1, one gp3 volume per broker node | 18 |
+| prefetch, node failure | m6i.4xlarge, us-west-2, one gp3 volume per broker node | 15 |
+| variable arrivals | m6i.4xlarge, eu-north-1 | 12 |
+
+`verification/verify-ec2-rev12.txt` is the verifier's output for these runs
+(45 of 45).

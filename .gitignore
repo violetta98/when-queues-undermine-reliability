@@ -8,6 +8,7 @@ dataset.zip
 
 # Generated
 analysis/out/
+.per_message_cache/
 figures-aws/
 __pycache__/
 *.pyc
@@ -20,3 +21,7 @@ __pycache__/
 # Compiled harness binaries; build with harness/build.sh
 harness/qlab
 harness/qlab-linux-amd64
+
+# Local Python environment
+venv/
+.venv/

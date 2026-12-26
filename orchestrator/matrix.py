@@ -154,6 +154,23 @@ def plan_core():
     return jobs
 
 
+# Revision 1.2: the arms a pre-submission review asked for, on the EC2 testbed.
+# Cluster arms need a host with three data volumes (QLAB_DATA_DIRS) and about
+# 16 vCPU for the brokers alone; the other two blocks run on the published
+# single-node testbed, so they compare directly with the existing EC2 runs.
+CLUSTER = ["R-C1-quorum-cluster", "R-C5-quorum-cluster",
+           "K-C1-rf3-cluster", "K-C4-rf3-cluster"]
+PREFETCH = ["R-C11-prefetch4", "R-C11-prefetch4-eq4", "R-C12-prefetch4"]
+CLUSTER_MEM = ["R-C1-quorum-cluster-mem", "R-C5-quorum-cluster-mem"]
+CLUSTER_KILL = ["R-C5-quorum-cluster-kill", "K-C4-rf3-cluster-kill"]
+VARIABLE = ["R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable"]
+
+
+def plan_block(arms):
+    A = dict(scenario="A", slow=360, publish=660, consume=720, factor=5)
+    return lambda: [dict(A, config=c, rep=rep) for rep in (1, 2, 3) for c in arms]
+
+
 def run_id(job):
     return (f"{job['config']}_f{job['factor']:g}_s{int(job['slow'])}"
             f"_{job['scenario']}_r{job['rep']}")
@@ -162,7 +179,9 @@ def run_id(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", default="core",
-                    choices=["core", "robustness", "paper", "correct"])
+                    choices=["core", "robustness", "paper", "correct",
+                             "cluster", "prefetch", "variable",
+                             "cluster-mem", "cluster-kill"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--settle", type=float, default=8.0,
                     help="seconds to let the host settle between runs")
@@ -170,7 +189,12 @@ def main():
 
     jobs = {"robustness": plan_robustness,
             "paper": plan_paper,
-            "correct": plan_correct}.get(args.plan, plan_core)()
+            "correct": plan_correct,
+            "cluster": plan_block(CLUSTER),
+            "prefetch": plan_block(PREFETCH),
+            "variable": plan_block(VARIABLE),
+            "cluster-mem": plan_block(CLUSTER_MEM),
+            "cluster-kill": plan_block(CLUSTER_KILL)}.get(args.plan, plan_core)()
     todo = [j for j in jobs if not (RUNS / f"{run_id(j)}.timeline.csv").exists()]
     est = sum(EST_MIN[j["scenario"]] for j in todo)
     print(f"{len(jobs)} runs in plan, {len(jobs) - len(todo)} already done, "
@@ -203,7 +227,8 @@ def main():
         except subprocess.TimeoutExpired:
             rc = -1
             print(f"  ! run exceeded {budget:.0f} s and was killed", file=sys.stderr, flush=True)
-            subprocess.run(["docker", "rm", "-f", "qlab-load", "qlab-rmq", "qlab-kafka"],
+            subprocess.run(["docker", "rm", "-f", "qlab-load", "qlab-rmq", "qlab-kafka",
+                            "qlab-rmq2", "qlab-rmq3", "qlab-kafka2", "qlab-kafka3"],
                            capture_output=True)
         if rc != 0:
             failures.append(run_id(job))

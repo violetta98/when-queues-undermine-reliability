@@ -201,7 +201,23 @@ def verify(run_id):
 
     # ---- checks ----------------------------------------------------------
     expected = int(round(publish_s * rate))
-    if main_rows != expected:
+    profile = meta["workload"].get("arrival_profile", "const")
+    variable = profile.startswith("nhpp")
+    if variable:
+        # Non-homogeneous Poisson arrivals: the producer draws the total from
+        # the seeded profile and logs it; check the log against the rows and
+        # the total against the mean rate (within 1%).
+        logged = [int(m.group(1)) for e in events
+                  if e.get("event") == "producer.start" and e.get("source") == "producer"
+                  for m in [re.search(r"total=(\d+)", e.get("detail", ""))] if m]
+        if not logged:
+            problems.append("variable profile but no producer total in the events")
+        else:
+            if main_rows != logged[0]:
+                problems.append(f"main rows {main_rows} != producer total {logged[0]}")
+            if abs(logged[0] - expected) > 0.01 * expected:
+                problems.append(f"producer total {logged[0]} more than 1% from {expected}")
+    elif main_rows != expected:
         problems.append(f"main rows {main_rows} != expected {expected}")
     if sum(states.values()) != main_rows:
         problems.append(f"states sum {sum(states.values())} != main rows {main_rows}")
@@ -242,7 +258,7 @@ def verify(run_id):
                         f"{states.get('lost_useful', 0)}")
 
     # achieved rate as printed in the header
-    if t_first is not None:
+    if t_first is not None and not variable:
         warm = [v for s, v in create_sec.items()
                 if 2 <= s - int(t_first // NS) < warmup]
         if warm:

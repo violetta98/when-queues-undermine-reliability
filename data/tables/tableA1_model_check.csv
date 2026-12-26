@@ -1,0 +1,19 @@
+quantity,arm,predicted,measured
+"on-time share, long slowdown, %",R2,70.89,70.86
+"on-time share, long slowdown, %",R3,55.11,55.05
+"on-time share, long slowdown, %",R5,70.89,70.86
+"on-time share, long slowdown, %",R11,70.84,70.81
+"on-time share, long slowdown, %",R12,60.56,60.50
+"on-time share, long slowdown, %",K1,36.16,35.72
+"on-time share, long slowdown, %",K2,49.71,50.31
+"on-time share, long slowdown, %",K6,72.82,72.34
+removals over three runs,R2,576000,576976
+"useful loss, short slowdown, %",R2,12.46,12.49
+"refused, short slowdown, %",R3,12.46,12.49
+"time to alarm, s",R1,84,81.2
+"time to alarm, s",R9,168,164.2
+"time to alarm, tenfold relative to fivefold",R1,0.75,0.741
+"worst-case time in system, s",R2,24.50,24.51
+"worst-case time in system, s",R12,60.25,60.26
+"worst-case time in system, s",R3,60.65,60.66
+"worst-case time in system, s",R11,59.90,59.91

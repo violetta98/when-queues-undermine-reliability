@@ -202,7 +202,7 @@ func consumeKafka(c consumerCfg) {
 	defer ev.close()
 
 	cl, err := kgo.NewClient(
-		kgo.SeedBrokers(c.addr),
+		seedBrokers(c.addr),
 		kgo.ConsumeTopics(c.queue),
 		kgo.ConsumerGroup(c.group),
 		kgo.DisableAutoCommit(),

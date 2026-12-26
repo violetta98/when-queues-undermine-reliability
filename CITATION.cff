@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "When Queues Undermine Reliability: experiment artifact"
+title: "Bounding Message Queues in Service-Oriented Software: experiment artifact"
 message: "If you use this artifact, please cite the paper."
 type: software
 authors:
@@ -23,8 +23,8 @@ keywords:
   - cloud services
 preferred-citation:
   type: article
-  title: "When Queues Undermine Reliability: An Experimental Study of Message
-    Backlogs in RabbitMQ and Kafka"
+  title: "Bounding Message Queues in Service-Oriented Software: A Deadline-Aware
+    Empirical Study of RabbitMQ and Kafka"
   authors:
     - family-names: Pidvolotska
       given-names: Violetta

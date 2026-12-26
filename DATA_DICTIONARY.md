@@ -47,7 +47,7 @@ The three refusal-like states are distinct and the paper keeps them apart.
 *Refused* means the publisher was told — by the broker (`nacked`) or by its own
 backpressure (`rejected_local_bp`). *Shed* means the producer dropped the
 message from its own buffer with no per-message signal. Figure 2 merges all
-three into one bar; Table 3 keeps them in separate columns.
+three into one bar; Table 4 keeps them in separate columns.
 
 ## Derived metrics
 
@@ -68,7 +68,7 @@ of the work, and at a soft deadline it must be read together with the lateness
 distribution: R3's 15.80% are late by a median of 0.63 s, K1's 64.28% by 78.89 s.
 
 **Slack to the deadline** = `deadline_ns - t_done_ns`, in seconds, positive when
-the handler finished before the deadline. Table 5 reports the *worst case*: the
+the handler finished before the deadline. Table 6 reports the *worst case*: the
 minimum over all deliveries in a run, then the median of those minima over the
 three runs, with the range across runs in parentheses. It is not pooled across
 runs before the median is taken — the sizing argument is about the worst case a
@@ -158,7 +158,50 @@ themselves; the reconstruction assumes TTL removes exactly at expiry, which is
 why R5's spread is partly zero by construction. The instant is cross-checked
 independently: the reconstruction puts the first TTL removal at 150.1 s, and the
 producer's refusals drop from 600/s to a few dozen in the same second. That
-check resolves to one second, so Table 4 says "< 1" rather than zero.
+check resolves to one second, so Table 5 says "< 1" rather than zero.
+
+## Tables added with the revised manuscript
+
+`data/tables/service_and_fill_ec2.csv`, one row per EC2 run, written by
+`analysis/per_message.py`; queue under test only.
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `slow_service_median_ms` | ms | median `service_ms` of messages picked up from 80 s to 10 s before the end of the slowdown |
+| `normal_service_median_ms` | ms | the same for messages picked up 10–50 s into the run |
+| `slow_completion_rate_per_s` | 1/s | handlers finished per second over the same slowed window |
+| `fill_n` | — | messages created 62–95 s into the run and later delivered |
+| `fill_rate_per_s` | 1/s | inverse slope of time to pickup against the number of messages ahead |
+| `fill_intercept_s`, `fill_rmse_s` | s | intercept and root-mean-square residual of that regression |
+| `used_in_fit` | — | 1 for the 27 runs the paper quotes: RabbitMQ, fivefold slowdown, R2 left out |
+| `worst_slack_s` | s | smallest `deadline_ns − t_done_ns` over all deliveries |
+| `late_n`, `late_median_s` | —, s | deliveries past the deadline and their median lateness |
+
+"Messages ahead" of a message is the number confirmed before it was created
+minus the number picked up before it was created. Time to pickup is
+`t_receive_ns − t_create_ns`.
+
+`data/tables/lateness_ec2.csv` pools the late deliveries of the three long
+runs of each configuration and gives their median lateness in seconds.
+
+`data/tables/tableA1_model_check.csv` and `tableA2_derived.csv` are Tables A1
+and A2 of the paper. In Table A2 the gap is 76.36 minus the on-time share in
+percentage points, `gap_largest_run_points` is the same for the worst of the
+three runs, and `non_delivery_known_to_producer_pct` is
+`(nacked + rejected_local_bp + shed) / (produced − processed_useful)`, median
+over runs.
+
+`data/tables/table_rev12.csv` is Table 8 (version 1.2), one row per
+configuration, medians over three runs, written by `analysis/extension.py`.
+Shares are percentages of publish attempts as in `ec2-runs.csv`;
+`time_to_alarm_s` and `alarm_seconds` count any resource alarm, disk or
+memory, on any node; `nbr_confirm_p99_*_ms` is the neighbour's publish-confirm
+p99 before and during the slowdown; `worst_slack_s` (with its range over runs)
+is the smallest slack to the deadline on the queue under test, and
+`eq5_worst_slack_s` the slack predicted by Equation 5 for the limits sized from
+Equation 4. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
+node, the peak disk use above its start value, the peak memory, and the number
+of one-second samples with a disk or memory alarm.
 
 ## The operator purge
 

@@ -1,2 +1,6 @@
 # Analysis and figures. The harness itself is Go; see harness/go.mod.
-matplotlib>=3.8
+# pinned so that figures/ rebuilds byte for byte (text rendering differs between versions)
+matplotlib==3.11.2
+# analysis/per_message.py and analysis/figdata.py only
+numpy>=1.26
+pandas>=2.0
