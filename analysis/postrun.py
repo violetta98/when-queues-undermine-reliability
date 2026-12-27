@@ -180,6 +180,26 @@ CASE_PURPOSE = {
         "R-C11's bound as sized for fivefold, run at tenfold. Predicted worst "
         "case (23700 + 200) / 200 = 119.5 s, about 60 s late.",
         "Version 1.3: slowdown stronger than sized"),
+    "R-C13-overload": (
+        "R-C13's drop-head bound run at tenfold. Eq. 5 predicts 58000 / 1000 + "
+        "200 / 200 = 59 s, slack +1 s: drop-head does not depend on mu_d.",
+        "Version 1.4: drop-head under a stronger slowdown"),
+    "R-C13-slowswing": (
+        "R-C13's bound under 330 s swings of the arrival rate. The troughs stretch "
+        "the crossing time; the fluid model predicts about 10% late.",
+        "Version 1.4: swings slower than the lifetime"),
+    "R-C13-lmin-slowswing": (
+        "Drop-head bound sized by lambda_min = 500/s (29750) under 330 s swings. "
+        "Predicted: nothing late.",
+        "Version 1.4: sizing by the lowest rate"),
+    "R-C14-ttl-drop": (
+        "TTL 58 s on top of the 58000 drop-head bound, constant arrivals. "
+        "Predicted: about 76% on time, nothing late.",
+        "Version 1.4: TTL plus drop-head"),
+    "R-C14-slowswing": (
+        "TTL 58 s plus drop-head 58000 under 330 s swings. The TTL caps the "
+        "wait, so predicted: nothing late, slack about +1.5 s.",
+        "Version 1.4: TTL plus drop-head under swings"),
 }
 
 NARRATION = {

@@ -94,3 +94,12 @@ and terminated after the runs; same images by digest. `RUNLOG-ec2-rev13.md`
 lists hosts and times, and `verification/verify-ec2-rev13.txt` is the
 verifier's output (12 of 12). The Zenodo record keeps them in
 `ec2-ext2-runs.zip` and `ec2-ext2-work.zip`.
+
+## Version 1.4: five further configurations
+
+15 EC2 runs, three per configuration, on two m6i.4xlarge instances (us-west-2
+with 6 runs and eu-north-1 with 9, one 100 GiB gp3 data volume each), on
+27 December 2026, terminated after the runs; same images by digest.
+`RUNLOG-ec2-rev14.md` lists hosts and times, and
+`verification/verify-ec2-rev14.txt` is the verifier's output (15 of 15). The
+Zenodo record keeps them in `ec2-ext3-runs.zip` and `ec2-ext3-work.zip`.

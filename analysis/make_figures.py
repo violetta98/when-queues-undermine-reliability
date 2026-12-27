@@ -94,9 +94,9 @@ def fig1():
     dot = (0, (1, 2)); accent = "#dbe9fa"
     ax.add_patch(Rectangle((38, 14.5), 34, 38.5, fill=False, ec=INK2, lw=0.6, ls=(0, (4, 3))))
     ax.text(55, 54, "Broker container: RabbitMQ or Kafka", ha="center", va="bottom", color=INK2)
-    box(2, 39, 28, 10, "Neighbor producer\n200 msg/s")
-    box(41, 37.5, 28, 13, "Neighbor queue\nor topic,\nnever bounded")
-    box(80, 39, 28, 10, "Neighbor consumer\nnever slowed")
+    box(2, 39, 28, 10, "Neighbour producer\n200 msg/s")
+    box(41, 37.5, 28, 13, "Neighbour queue\nor topic,\nnever bounded")
+    box(80, 39, 28, 10, "Neighbour consumer\nnever slowed")
     box(2, 16.5, 28, 17, "Producer\n1000 msg/s, 1 KiB\nheader: seq,\ncreated, deadline", fill=accent, edge=C["blue"])
     box(41, 18.5, 28, 13, "Queue or topic\nunder test, bound\nper configuration", fill=accent, edge=C["blue"])
     box(80, 16.5, 28, 17, "Consumer\n100 workers,\nprefetch 200, service\n50 ms → 250 ms", fill=accent, edge=C["blue"])
@@ -165,7 +165,7 @@ def fig3():
     fig.legend(loc="outside upper right", ncol=2, handlelength=1.6, columnspacing=1.4)
     save(fig, "Figure_3_backlog")
 
-# ---------------------------------------------------------------- Figure 4: neighbor latency
+# ---------------------------------------------------------------- Figure 4: neighbour latency
 def fig4():
     base, slow = [], []
     for c in ORDER:
@@ -182,7 +182,7 @@ def fig4():
     ax.set_yticks(y); ax.set_yticklabels([SHORT[c] for c in ORDER], color=INK)
     ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
     ax.xaxis.grid(True, color=GRID, lw=0.6)
-    ax.set_xlabel("publish-confirm p99 of the neighbor queue, ms, log scale")
+    ax.set_xlabel("publish-confirm p99 of the neighbour queue, ms, log scale")
     fig.legend(loc="outside upper left", ncol=2, handlelength=1.2, handleheight=0.9)
     save(fig, "Figure_4_neighbor")
 

@@ -168,11 +168,22 @@ VARIABLE = ["R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable"
 # strong as the limits were sized for.
 DROPMARGIN = ["R-C13-maxlen-eq5", "R-C13-variable"]
 OVERLOAD = ["R-C5-overload", "R-C11-overload"]
+# Version 1.4: drop-head under a tenfold slowdown and under slow swings, and a
+# TTL added to the drop-head limit. Two blocks, one per instance.
+DROPTEN = [("R-C13-overload", 10), ("R-C14-ttl-drop", 5)]
+SWING = [("R-C13-slowswing", 5), ("R-C13-lmin-slowswing", 5),
+         ("R-C14-slowswing", 5)]
 
 
 def plan_block(arms, factor=5):
     A = dict(scenario="A", slow=360, publish=660, consume=720, factor=factor)
     return lambda: [dict(A, config=c, rep=rep) for rep in (1, 2, 3) for c in arms]
+
+
+def plan_mixed(pairs):
+    A = dict(scenario="A", slow=360, publish=660, consume=720)
+    return lambda: [dict(A, config=c, factor=f, rep=rep)
+                    for rep in (1, 2, 3) for c, f in pairs]
 
 
 def run_id(job):
@@ -186,7 +197,8 @@ def main():
                     choices=["core", "robustness", "paper", "correct",
                              "cluster", "prefetch", "variable",
                              "cluster-mem", "cluster-kill",
-                             "dropmargin", "overload"])
+                             "dropmargin", "overload",
+                             "dropten", "swing"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--settle", type=float, default=8.0,
                     help="seconds to let the host settle between runs")
@@ -201,7 +213,9 @@ def main():
             "cluster-mem": plan_block(CLUSTER_MEM),
             "cluster-kill": plan_block(CLUSTER_KILL),
             "dropmargin": plan_block(DROPMARGIN),
-            "overload": plan_block(OVERLOAD, factor=10)}.get(args.plan, plan_core)()
+            "overload": plan_block(OVERLOAD, factor=10),
+            "dropten": plan_mixed(DROPTEN),
+            "swing": plan_mixed(SWING)}.get(args.plan, plan_core)()
     todo = [j for j in jobs if not (RUNS / f"{run_id(j)}.timeline.csv").exists()]
     est = sum(EST_MIN[j["scenario"]] for j in todo)
     print(f"{len(jobs)} runs in plan, {len(jobs) - len(todo)} already done, "

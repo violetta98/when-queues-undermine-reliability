@@ -171,16 +171,16 @@ L 400.70819 101.045921
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="207.04171" y="25.589785" transform="rotate(-0 207.04171 25.589785)">Broker container: RabbitMQ or Kafka</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(34.702465 59.535475)">Neighbor producer</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(32.167465 59.535475)">Neighbour producer</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(51.309965 69.86485)">200 msg/s</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(174.96796 54.335475)">Neighbor queue</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(172.43296 54.335475)">Neighbour queue</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(190.54171 64.735475)">or topic,</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(176.70421 75.910475)">never bounded</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(302.572205 59.535475)">Neighbor consumer</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(300.037205 59.535475)">Neighbour consumer</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0b0b0b" transform="translate(315.26158 70.710475)">never slowed</text>
    </g>
    <g id="text_5">

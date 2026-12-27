@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.4 — drop-head under a stronger slowdown and slow swings, TTL plus drop-head
+
+Adds 15 EC2 runs (Section 5.8 and Table 8 of the manuscript). All earlier runs
+and tables are unchanged.
+
+Added
+
+- `R-C13-overload`: R13's drop-head limit (58,000) under a tenfold slowdown.
+  Measured: 65.14% on time, no dead work, worst slack +0.997 s (Equation 5:
+  +0.997 s); a drop-head limit does not depend on the consumer's rate.
+- `R-C13-slowswing`, `R-C13-lmin-slowswing`: drop-head limits of 58,000 and
+  29,750 = λ_min(D − P/μ_d) under arrivals swinging ±50% with a 330 s period.
+  Measured: 58,000 had 9.68% dead work and a worst slack of −41.42 s; 29,750
+  had none and +2.78 s.
+- `R-C14-ttl-drop`, `R-C14-slowswing`: a 58 s TTL on top of the 58,000
+  drop-head limit, at constant arrivals and under the same swings. Measured:
+  76.01% and 73.82% on time, no dead work, worst slack +1.50 s in both.
+- `orchestrator/matrix.py`: plans `dropten` and `swing`, with a per-arm
+  slowdown factor (`plan_mixed`).
+- `verification/verify-ec2-rev14.txt`: the verifier on the 15 runs (15 of 15
+  pass). `RUNLOG-ec2-rev14.md`: hosts and timings.
+
+Changed
+
+- `analysis/extension.py`: the new arms; no Equation 5 prediction for the
+  limit sized by the lowest rate or for the TTL arms.
+- `analysis/make_figures.py`: "neighbour" in Figures 1 and 4, as in the
+  manuscript; Figures 1 and 4 rebuilt, the others unchanged.
+
 ## 1.3 — drop-head limit from Equation 5, tenfold slowdown
 
 Adds 12 EC2 runs (Section 5.8 and Table 8 of the manuscript). All earlier runs

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Section 5.8 of the paper: the arms of versions 1.2 and 1.3.
+"""Section 5.8 of the paper: the arms of versions 1.2, 1.3 and 1.4.
 
 Blocks run on EC2 after the main matrix: three-node clusters (RabbitMQ
 quorum queues, Kafka RF 3), the same clusters with a 450 MiB RabbitMQ memory
 watermark and with one node killed and restarted during the slowdown, a
 prefetch of 4 x workers, and variable arrivals (version 1.2); the drop-head
 limit sized from Equation 5 with a margin, and R-C5 and R-C11 under a tenfold
-slowdown they were not sized for (version 1.3).
+slowdown they were not sized for (version 1.3); R-C13 at tenfold and under
+swings of the arrival rate with a 330 s period, the limit sized by the lowest
+rate, and a TTL of 58 s added to the drop-head limit (version 1.4).
 For each configuration this prints and writes the medians over its replicates
 and, for the prefetch arms, the worst case predicted by Equation 5.
 
@@ -35,6 +37,8 @@ ARMS = [
     "R-C11-prefetch4", "R-C11-prefetch4-eq4", "R-C12-prefetch4",
     "R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable",
     "R-C13-maxlen-eq5", "R-C13-variable", "R-C5-overload", "R-C11-overload",
+    "R-C13-overload", "R-C13-slowswing", "R-C13-lmin-slowswing",
+    "R-C14-ttl-drop", "R-C14-slowswing",
 ]
 
 # Equation 5 with the constants of Sect. 5.5: arrival rate, measured slowed
@@ -127,8 +131,11 @@ def main():
             slacks.append(worst_slack(msg)[0] if msg.exists() else None)
             t = eq5_worst_time(m)
             # Only the limits sized from Equations 4 and 5 (R-C11, R-C12, R-C13)
-            # are predictions of Equation 5; R-C2 and R-C5 use mu_d * D and a TTL.
-            if t is not None and arm.startswith(("R-C11", "R-C12", "R-C13")):
+            # are predictions of Equation 5; R-C2 and R-C5 use mu_d * D and a TTL,
+            # R-C14 adds a TTL, and R-C13-lmin is sized by the lowest rate, for
+            # which Equation 5 at the mean rate is not the prediction.
+            if (t is not None and arm.startswith(("R-C11", "R-C12", "R-C13"))
+                    and arm != "R-C13-lmin-slowswing"):
                 pred = D - t
             nodes = work / rid / "cluster_nodes.csv"
             if nodes.exists():
