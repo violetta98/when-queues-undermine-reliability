@@ -1,0 +1,15 @@
+run                                              rows  removed checks
+R-C11-overload_f10_s360_A_r1                   660000        0 ok
+R-C11-overload_f10_s360_A_r2                   660000        0 ok
+R-C11-overload_f10_s360_A_r3                   660000        0 ok
+R-C13-maxlen-eq5_f5_s360_A_r1                  660000   158337 ok
+R-C13-maxlen-eq5_f5_s360_A_r2                  660000   158332 ok
+R-C13-maxlen-eq5_f5_s360_A_r3                  660000   158310 ok
+R-C13-variable_f5_s360_A_r1                    658428   157501 ok
+R-C13-variable_f5_s360_A_r2                    659984   157906 ok
+R-C13-variable_f5_s360_A_r3                    659245   158386 ok
+R-C5-overload_f10_s360_A_r1                    660000    79589 ok
+R-C5-overload_f10_s360_A_r2                    660000    79603 ok
+R-C5-overload_f10_s360_A_r3                    660000    79610 ok
+
+12 run(s) checked, 0 with problems

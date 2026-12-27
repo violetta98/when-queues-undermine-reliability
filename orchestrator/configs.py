@@ -515,6 +515,53 @@ CONFIGS = {
         disk_headroom_bytes=120 * 1024 * 1024,
         profile="nhpp:60:0.5",
     ),
+    # ---- Version 1.3 -----------------------------------------------------
+    # (d) The drop-head limit sized directly from Equation 5 with a margin.
+    # Zero slack needs L <= lambda (D - P / mu_d) = 1000 (60 - 0.5) = 59500;
+    # 58000 keeps 1.5 s at a constant rate and, by the R-C12-variable result
+    # (0.73 s lost to the troughs), about 0.8 s under variable arrivals.
+    # Prediction: every served message on time, on-time share about 76%,
+    # close to the 76.4% an ideal scheduler could reach.
+    "R-C13-maxlen-eq5": dict(
+        broker="rabbit",
+        label="L = lambda (D - P/mu_d) - 1.5 s margin (58000), drop-head, 120 MiB headroom",
+        queue_args={"x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+    ),
+    "R-C13-variable": dict(
+        broker="rabbit",
+        label="R-C13 bound (58000), drop-head, 120 MiB headroom, variable arrivals",
+        queue_args={"x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        profile="nhpp:60:0.5",
+    ),
+    # (e) A slowdown stronger than the bound was sized for. Both limits stay as
+    # sized for the fivefold slowdown (24000 and 23700) while the consumer slows
+    # tenfold (mu_d = 200/s). Prediction: R-C11 admits messages that wait
+    # (23700 + 200) / 200 = 119.5 s and finish about 60 s late; the TTL of
+    # R-C5 removes them at 54 s, so nothing is processed late.
+    "R-C5-overload": dict(
+        broker="rabbit",
+        label="R-C5 sized for 5x (TTL 0.9 D, 24000, reject-publish, check), run at 10x",
+        queue_args={
+            "x-message-ttl": AGE_BOUND_MS,
+            "x-max-length": 24000,
+            "x-overflow": "reject-publish",
+        },
+        deadline_check=True,
+        operator_purge=True,
+    ),
+    "R-C11-overload": dict(
+        broker="rabbit",
+        label="R-C11 bound sized for 5x (23700), reject-publish, run at 10x",
+        queue_args={"x-max-length": 23700, "x-overflow": "reject-publish"},
+        deadline_check=False,
+        operator_purge=True,
+    ),
 }
 
 

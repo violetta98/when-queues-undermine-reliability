@@ -24,7 +24,9 @@ manuscript): R1, R5, K1 and K4 on three-node clusters (RabbitMQ quorum queues,
 Kafka replication factor 3), R1 and R5 on the cluster with a 450 MiB memory
 watermark, R5 and K4 with one node killed and restarted during the slowdown,
 R11 and R12 at prefetch 400, and R2, R5, R11 and R12 under variable Poisson
-arrivals.
+arrivals. Version 1.3 adds 12 more: R13, a drop-head limit sized from
+Equation 5 with a margin (58,000), at constant and variable arrivals, and R5
+and R11, sized for a fivefold slowdown, under a tenfold one.
 
 Every table and figure in the paper can be rebuilt from what is here plus the
 Zenodo dataset this points at. Some figures quoted in the running text come from
@@ -207,12 +209,14 @@ cd ..
 python3 tools/unpack_dataset.py dataset
 ```
 
-The 45 runs of Section 5.8 (version 1.2) are in two further archives of the
-same Zenodo record, `ec2-ext-runs.zip` and `ec2-ext-work.zip`, in the latest
-version of the concept DOI above. Table 8 rebuilds from them with
+The 57 runs of Section 5.8 are in further archives of the same Zenodo record,
+in the latest version of the concept DOI above: the 45 of version 1.2 in
+`ec2-ext-runs.zip` and `ec2-ext-work.zip`, the 12 of version 1.3 in
+`ec2-ext2-runs.zip` and `ec2-ext2-work.zip`, all with the same layout. Table 8
+rebuilds from them with
 
 ```
-mkdir -p ext && unzip -q dataset/ec2-ext-runs.zip -d ext && unzip -q dataset/ec2-ext-work.zip -d ext
+mkdir -p ext && for z in dataset/ec2-ext*-*.zip; do unzip -q "$z" -d ext; done
 python3 analysis/extension.py --runs ext/runs --work ext/work
 QLAB_RUNS=ext/runs QLAB_WORK=ext/work python3 analysis/verify.py
 ```
@@ -262,7 +266,7 @@ laptop set (`runs/`, `work/`), so the EC2 numbers need them set as above.
 | Table 5 (moment of removal) | per-message records, EC2 | `analysis/paper_tables.py` → `table4_removal_moment.csv` |
 | Table 6 (worst-case slack) | per-message records, both testbeds | `analysis/paper_tables.py` → `table5_slack.csv` |
 | Table 7 (short slowdown) | `data/ec2-runs.csv`, scenario B | `analysis/paper_tables.py` → `table6_short_slowdown.csv` |
-| Table 8 (replication, node failure, prefetch, variable arrivals) | 45 EC2 runs of version 1.2 (Zenodo) | `analysis/extension.py` → `data/tables/table_rev12.csv`, `table_rev12_cluster_nodes.csv` |
+| Table 8 (replication, node failure, prefetch, variable arrivals, sizing from Eq. 5, tenfold slowdown) | 57 EC2 runs of versions 1.2 and 1.3 (Zenodo) | `analysis/extension.py` → `data/tables/table_rev12.csv`, `table_rev12_cluster_nodes.csv` |
 | Table 9 (rules) | — | derived from Sections 5.2–5.8 |
 | Table A1 (model against measurement) | `data/ec2-runs.csv`, `data/tables/` | `analysis/fluid_model.py` → `tableA1_model_check.csv` |
 | Table A2 (derived indicators) | `data/ec2-runs.csv`, `lateness_ec2.csv` | `analysis/derived.py` → `tableA2_derived.csv` |
