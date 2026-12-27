@@ -164,6 +164,22 @@ CASE_PURPOSE = {
     "R-C12-variable": ("R-C12 with Poisson arrivals modulated +-50% over 60 s. The "
                        "drop-head bound depends on lambda and should miss in troughs.",
                        "Revision 1.2: variable arrivals"),
+    "R-C13-maxlen-eq5": (
+        "Drop-head bound sized from Equation 5 with 1.5 s of margin (58000). "
+        "Predicted worst case 58.5 s; every served message on time.",
+        "Version 1.3: drop-head bound from Equation 5"),
+    "R-C13-variable": (
+        "R-C13 with Poisson arrivals modulated +-50% over 60 s. Predicted to "
+        "keep about 0.8 s of slack.",
+        "Version 1.3: drop-head bound from Equation 5"),
+    "R-C5-overload": (
+        "R-C5 as sized for a fivefold slowdown, run at tenfold. The TTL should "
+        "remove what the length limit admits too late.",
+        "Version 1.3: slowdown stronger than sized"),
+    "R-C11-overload": (
+        "R-C11's bound as sized for fivefold, run at tenfold. Predicted worst "
+        "case (23700 + 200) / 200 = 119.5 s, about 60 s late.",
+        "Version 1.3: slowdown stronger than sized"),
 }
 
 NARRATION = {

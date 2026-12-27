@@ -164,10 +164,14 @@ PREFETCH = ["R-C11-prefetch4", "R-C11-prefetch4-eq4", "R-C12-prefetch4"]
 CLUSTER_MEM = ["R-C1-quorum-cluster-mem", "R-C5-quorum-cluster-mem"]
 CLUSTER_KILL = ["R-C5-quorum-cluster-kill", "K-C4-rf3-cluster-kill"]
 VARIABLE = ["R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable"]
+# Version 1.3: the drop-head limit from Equation 5, and a slowdown twice as
+# strong as the limits were sized for.
+DROPMARGIN = ["R-C13-maxlen-eq5", "R-C13-variable"]
+OVERLOAD = ["R-C5-overload", "R-C11-overload"]
 
 
-def plan_block(arms):
-    A = dict(scenario="A", slow=360, publish=660, consume=720, factor=5)
+def plan_block(arms, factor=5):
+    A = dict(scenario="A", slow=360, publish=660, consume=720, factor=factor)
     return lambda: [dict(A, config=c, rep=rep) for rep in (1, 2, 3) for c in arms]
 
 
@@ -181,7 +185,8 @@ def main():
     ap.add_argument("--plan", default="core",
                     choices=["core", "robustness", "paper", "correct",
                              "cluster", "prefetch", "variable",
-                             "cluster-mem", "cluster-kill"])
+                             "cluster-mem", "cluster-kill",
+                             "dropmargin", "overload"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--settle", type=float, default=8.0,
                     help="seconds to let the host settle between runs")
@@ -194,7 +199,9 @@ def main():
             "prefetch": plan_block(PREFETCH),
             "variable": plan_block(VARIABLE),
             "cluster-mem": plan_block(CLUSTER_MEM),
-            "cluster-kill": plan_block(CLUSTER_KILL)}.get(args.plan, plan_core)()
+            "cluster-kill": plan_block(CLUSTER_KILL),
+            "dropmargin": plan_block(DROPMARGIN),
+            "overload": plan_block(OVERLOAD, factor=10)}.get(args.plan, plan_core)()
     todo = [j for j in jobs if not (RUNS / f"{run_id(j)}.timeline.csv").exists()]
     est = sum(EST_MIN[j["scenario"]] for j in todo)
     print(f"{len(jobs)} runs in plan, {len(jobs) - len(todo)} already done, "

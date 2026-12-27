@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Section 5.8 of the paper: the revision 1.2 arms.
+"""Section 5.8 of the paper: the arms of versions 1.2 and 1.3.
 
 Blocks run on EC2 after the main matrix: three-node clusters (RabbitMQ
 quorum queues, Kafka RF 3), the same clusters with a 450 MiB RabbitMQ memory
 watermark and with one node killed and restarted during the slowdown, a
-prefetch of 4 x workers, and variable arrivals.
+prefetch of 4 x workers, and variable arrivals (version 1.2); the drop-head
+limit sized from Equation 5 with a margin, and R-C5 and R-C11 under a tenfold
+slowdown they were not sized for (version 1.3).
 For each configuration this prints and writes the medians over its replicates
 and, for the prefetch arms, the worst case predicted by Equation 5.
 
@@ -32,10 +34,12 @@ ARMS = [
     "R-C5-quorum-cluster-kill", "K-C4-rf3-cluster-kill",
     "R-C11-prefetch4", "R-C11-prefetch4-eq4", "R-C12-prefetch4",
     "R-C2-variable", "R-C5-variable", "R-C11-variable", "R-C12-variable",
+    "R-C13-maxlen-eq5", "R-C13-variable", "R-C5-overload", "R-C11-overload",
 ]
 
 # Equation 5 with the constants of Sect. 5.5: arrival rate, measured slowed
-# service rate, deadline. L and P come from each run's manifest.
+# service rate at the fivefold slowdown, deadline. L and P come from each
+# run's manifest; for another slowdown factor the measured rate is scaled.
 LAMBDA, MU_D, D = 1000.0, 399.0, 60.0
 
 
@@ -45,17 +49,22 @@ def eq5_worst_time(manifest):
     if L is None:
         return None
     P = manifest["workload"].get("prefetch", 2 * manifest["workload"]["workers"])
+    mu_d = MU_D * 5.0 / float(manifest.get("slowdown_factor", 5.0))
     if qa.get("x-overflow") == "reject-publish":
-        return (L + P) / MU_D
-    return L / LAMBDA + P / MU_D
+        return (L + P) / mu_d
+    return L / LAMBDA + P / mu_d
 
 
 def worst_slack(path):
-    """Minimum slack to the deadline at completion on the main queue, in s."""
+    """Minimum slack to the deadline at completion of a processed message on the
+    main queue, in s. Messages the consumer's deadline check discarded also get
+    a completion time, but they were not processed, so they are left out."""
     worst, n = None, 0
     with gzip.open(path, "rt") as fh:
         for r in csv.DictReader(fh):
             if r["queue"] != "main" or r["t_done_ns"] in ("", "-1", "0"):
+                continue
+            if not r["final_state"].startswith("processed"):
                 continue
             s = (int(r["deadline_ns"]) - int(r["t_done_ns"])) / 1e9
             n += 1
@@ -105,7 +114,7 @@ def main():
     disk_rows = [["run_id", "node", "peak_disk_use_mib", "peak_memory_mib",
                   "disk_alarm_samples", "memory_alarm_samples"]]
     for arm in ARMS:
-        ids = sorted(p.name for p in work.glob(f"{arm}_f5_s360_A_r*")
+        ids = sorted(p.name for p in work.glob(f"{arm}_f*_s360_A_r*")
                      if (p / "summary.json").exists())
         if not ids:
             continue
@@ -117,9 +126,9 @@ def main():
             msg = runs / f"{rid}.messages.csv.gz"
             slacks.append(worst_slack(msg)[0] if msg.exists() else None)
             t = eq5_worst_time(m)
-            # Only the limits sized from Equation 4 (R-C11, R-C12) are predictions
-            # of Equation 5; R-C2 and R-C5 use the mu_d * D rule and a TTL.
-            if t is not None and arm.startswith(("R-C11", "R-C12")):
+            # Only the limits sized from Equations 4 and 5 (R-C11, R-C12, R-C13)
+            # are predictions of Equation 5; R-C2 and R-C5 use mu_d * D and a TTL.
+            if t is not None and arm.startswith(("R-C11", "R-C12", "R-C13")):
                 pred = D - t
             nodes = work / rid / "cluster_nodes.csv"
             if nodes.exists():

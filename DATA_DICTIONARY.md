@@ -197,9 +197,12 @@ Shares are percentages of publish attempts as in `ec2-runs.csv`;
 `time_to_alarm_s` and `alarm_seconds` count any resource alarm, disk or
 memory, on any node; `nbr_confirm_p99_*_ms` is the neighbour's publish-confirm
 p99 before and during the slowdown; `worst_slack_s` (with its range over runs)
-is the smallest slack to the deadline on the queue under test, and
+is the smallest slack to the deadline of a processed message on the queue
+under test (since version 1.3, records discarded by a consumer deadline check
+are left out; this changes only the K-C4 cluster rows), and
 `eq5_worst_slack_s` the slack predicted by Equation 5 for the limits sized from
-Equation 4. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
+Equations 4 and 5 (R-C11, R-C12, R-C13), with the measured slowed rate scaled
+for the tenfold arms. The file holds the rows of versions 1.2 and 1.3. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
 node, the peak disk use above its start value, the peak memory, and the number
 of one-second samples with a disk or memory alarm.
 

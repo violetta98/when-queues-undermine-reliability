@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3 — drop-head limit from Equation 5, tenfold slowdown
+
+Adds 12 EC2 runs (Section 5.8 and Table 8 of the manuscript). All earlier runs
+and tables are unchanged except the worst-slack column of the K-C4 cluster rows.
+
+Added
+
+- `R-C13-maxlen-eq5`, `R-C13-variable`: a drop-head limit sized directly from
+  Equation 5, λ(D − P/μ_d) less 1.5 s of margin (58,000), with 120 MiB of disk
+  headroom, at constant and variable arrivals. Measured: 76.01% and 76.07% on
+  time, no dead work, worst slack +1.494 s against +1.499 s predicted.
+- `R-C5-overload`, `R-C11-overload`: R5 and R11 with the limits sized for a
+  fivefold slowdown (24,000 and 23,700), run at tenfold. Measured: R11 10.65%
+  dead work, worst slack −59.66 s (−59.80 s predicted); R5 no dead work.
+- `orchestrator/matrix.py`: plans `dropmargin` and `overload` (factor 10).
+- `verification/verify-ec2-rev13.txt`: the verifier on the 12 runs (12 of 12
+  pass). `RUNLOG-ec2-rev13.md`: hosts and timings.
+
+Changed
+
+- `analysis/extension.py`: worst slack counts processed messages only. Records
+  discarded by K4's consumer deadline check also carry a completion time and
+  had made K-C4 look up to 35 s late; processed K4 messages are at most one
+  service time (0.25 s) late. Equation 5 predictions use the measured slowed
+  rate scaled by the slowdown factor; the new arms are included.
+
 ## 1.2 — replication, node failure, prefetch and variable arrivals
 
 Adds 45 EC2 runs (Section 5.8 and Table 8 of the manuscript). The 48 EC2 and
