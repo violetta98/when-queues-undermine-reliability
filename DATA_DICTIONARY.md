@@ -201,8 +201,9 @@ is the smallest slack to the deadline of a processed message on the queue
 under test (since version 1.3, records discarded by a consumer deadline check
 are left out; this changes only the K-C4 cluster rows), and
 `eq5_worst_slack_s` the slack predicted by Equation 5 for the limits sized from
-Equations 4 and 5 (R-C11, R-C12, R-C13), with the measured slowed rate scaled
-for the tenfold arms. The file holds the rows of versions 1.2 and 1.3. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
+Equations 4 and 5 (R-C11, R-C12, R-C13, except R-C13-lmin-slowswing, which
+is sized by the lowest rate), with the measured slowed rate scaled for the
+tenfold arms. The file holds the rows of versions 1.2, 1.3 and 1.4. `table_rev12_cluster_nodes.csv` gives, per RabbitMQ cluster run and
 node, the peak disk use above its start value, the peak memory, and the number
 of one-second samples with a disk or memory alarm.
 

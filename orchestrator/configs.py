@@ -562,6 +562,60 @@ CONFIGS = {
         deadline_check=False,
         operator_purge=True,
     ),
+    # ---- Version 1.4 -----------------------------------------------------
+    # (f) Drop-head under a slowdown and under slow swings in the arrival rate.
+    # A message crosses a full drop-head queue in about L / lambda, whatever the
+    # consumer does, so R-C13 should keep its slack at a tenfold slowdown
+    # (Eq. 5: 58000 / 1000 + 200 / 200 = 59 s, slack +1 s). Under swings slower
+    # than the lifetime the troughs stretch the crossing to about L / lambda_min:
+    # with a 330 s period (two full cycles of the 660 s publishing window, so the
+    # mean rate stays 1000/s) the fluid model gives about 10% late and a worst
+    # slack near -42 s. Sizing by lambda_min = 500/s, L <= 500 (60 - 0.5) = 29750,
+    # keeps every message on time; so does a TTL just under the deadline on top
+    # of the drop-head limit (58 s: 60 - 58 - 200/400 leaves 1.5 s).
+    "R-C13-overload": dict(
+        broker="rabbit",
+        label="R-C13 bound (58000), drop-head, 120 MiB headroom, run at 10x",
+        queue_args={"x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+    ),
+    "R-C13-slowswing": dict(
+        broker="rabbit",
+        label="R-C13 bound (58000), drop-head, 120 MiB headroom, 330 s swings",
+        queue_args={"x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        profile="nhpp:330:0.5",
+    ),
+    "R-C13-lmin-slowswing": dict(
+        broker="rabbit",
+        label="L = lambda_min (D - P/mu_d) (29750), drop-head, 330 s swings",
+        queue_args={"x-max-length": 29750},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        profile="nhpp:330:0.5",
+    ),
+    "R-C14-ttl-drop": dict(
+        broker="rabbit",
+        label="TTL 58 s + drop-head 58000, 120 MiB headroom",
+        queue_args={"x-message-ttl": 58_000, "x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+    ),
+    "R-C14-slowswing": dict(
+        broker="rabbit",
+        label="TTL 58 s + drop-head 58000, 120 MiB headroom, 330 s swings",
+        queue_args={"x-message-ttl": 58_000, "x-max-length": 58000},
+        deadline_check=False,
+        operator_purge=True,
+        disk_headroom_bytes=120 * 1024 * 1024,
+        profile="nhpp:330:0.5",
+    ),
 }
 
 

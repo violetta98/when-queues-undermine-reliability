@@ -26,7 +26,10 @@ watermark, R5 and K4 with one node killed and restarted during the slowdown,
 R11 and R12 at prefetch 400, and R2, R5, R11 and R12 under variable Poisson
 arrivals. Version 1.3 adds 12 more: R13, a drop-head limit sized from
 Equation 5 with a margin (58,000), at constant and variable arrivals, and R5
-and R11, sized for a fivefold slowdown, under a tenfold one.
+and R11, sized for a fivefold slowdown, under a tenfold one. Version 1.4 adds
+15: R13 under a tenfold slowdown, drop-head limits of 58,000 and 29,750 under
+arrivals that swing with a 330 s period, and a 58 s TTL on top of the 58,000
+drop-head limit (R14), at constant arrivals and under the swings.
 
 Every table and figure in the paper can be rebuilt from what is here plus the
 Zenodo dataset this points at. Some figures quoted in the running text come from
@@ -209,10 +212,11 @@ cd ..
 python3 tools/unpack_dataset.py dataset
 ```
 
-The 57 runs of Section 5.8 are in further archives of the same Zenodo record,
+The 72 runs of Section 5.8 are in further archives of the same Zenodo record,
 in the latest version of the concept DOI above: the 45 of version 1.2 in
 `ec2-ext-runs.zip` and `ec2-ext-work.zip`, the 12 of version 1.3 in
-`ec2-ext2-runs.zip` and `ec2-ext2-work.zip`, all with the same layout. Table 8
+`ec2-ext2-runs.zip` and `ec2-ext2-work.zip`, the 15 of version 1.4 in
+`ec2-ext3-runs.zip` and `ec2-ext3-work.zip`, all with the same layout. Table 8
 rebuilds from them with
 
 ```
@@ -266,7 +270,7 @@ laptop set (`runs/`, `work/`), so the EC2 numbers need them set as above.
 | Table 5 (moment of removal) | per-message records, EC2 | `analysis/paper_tables.py` → `table4_removal_moment.csv` |
 | Table 6 (worst-case slack) | per-message records, both testbeds | `analysis/paper_tables.py` → `table5_slack.csv` |
 | Table 7 (short slowdown) | `data/ec2-runs.csv`, scenario B | `analysis/paper_tables.py` → `table6_short_slowdown.csv` |
-| Table 8 (replication, node failure, prefetch, variable arrivals, sizing from Eq. 5, tenfold slowdown) | 57 EC2 runs of versions 1.2 and 1.3 (Zenodo) | `analysis/extension.py` → `data/tables/table_rev12.csv`, `table_rev12_cluster_nodes.csv` |
+| Table 8 (replication, node failure, prefetch, variable arrivals, sizing from Eq. 5, tenfold slowdown, slow swings, TTL plus drop-head) | 72 EC2 runs of versions 1.2–1.4 (Zenodo) | `analysis/extension.py` → `data/tables/table_rev12.csv`, `table_rev12_cluster_nodes.csv` |
 | Table 9 (rules) | — | derived from Sections 5.2–5.8 |
 | Table A1 (model against measurement) | `data/ec2-runs.csv`, `data/tables/` | `analysis/fluid_model.py` → `tableA1_model_check.csv` |
 | Table A2 (derived indicators) | `data/ec2-runs.csv`, `lateness_ec2.csv` | `analysis/derived.py` → `tableA2_derived.csv` |

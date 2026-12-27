@@ -118,7 +118,7 @@ L 360.924135 23.402595
      </g>
     </g>
     <g id="text_6">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="255.4575" y="247.077885" transform="rotate(-0 255.4575 247.077885)">publish-confirm p99 of the neighbor queue, ms, log scale</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="255.4575" y="247.077885" transform="rotate(-0 255.4575 247.077885)">publish-confirm p99 of the neighbour queue, ms, log scale</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">

@@ -1,0 +1,18 @@
+run                                              rows  removed checks
+R-C13-lmin-slowswing_f5_s360_A_r1              659157   200825 ok
+R-C13-lmin-slowswing_f5_s360_A_r2              658908   200230 ok
+R-C13-lmin-slowswing_f5_s360_A_r3              659298   201757 ok
+R-C13-overload_f10_s360_A_r1                   660000   230335 ok
+R-C13-overload_f10_s360_A_r2                   660000   230105 ok
+R-C13-overload_f10_s360_A_r3                   660000   230040 ok
+R-C13-slowswing_f5_s360_A_r1                   659157   172556 ok
+R-C13-slowswing_f5_s360_A_r2                   658908   172001 ok
+R-C13-slowswing_f5_s360_A_r3                   659298   173485 ok
+R-C14-slowswing_f5_s360_A_r1                   659157   172574 ok
+R-C14-slowswing_f5_s360_A_r2                   658908   171998 ok
+R-C14-slowswing_f5_s360_A_r3                   659298   173520 ok
+R-C14-ttl-drop_f5_s360_A_r1                    660000   158329 ok
+R-C14-ttl-drop_f5_s360_A_r2                    660000   158295 ok
+R-C14-ttl-drop_f5_s360_A_r3                    660000   158335 ok
+
+15 run(s) checked, 0 with problems
