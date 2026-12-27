@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — wording
+
+- `README.md`, `CITATION.cff`: no longer describe the manuscript as under review.
+
 ## 1.4 — drop-head under a stronger slowdown and slow swings, TTL plus drop-head
 
 Adds 15 EC2 runs (Section 5.8 and Table 8 of the manuscript). All earlier runs

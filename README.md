@@ -4,10 +4,9 @@
 
 Code, configurations and data behind *Bounding Message Queues in
 Service-Oriented Software: A Deadline-Aware Empirical Study of RabbitMQ and
-Kafka* (manuscript under review; earlier working title *When Queues Undermine
-Reliability*).
+Kafka* (earlier working title *When Queues Undermine Reliability*).
 
-Table and section numbers below follow the submitted manuscript. The CSV files
+Table and section numbers below follow the manuscript. The CSV files
 in `data/tables/` keep the names of version 1.0, so `table3_outcomes.csv` holds
 Table 4 of the manuscript, `table4_removal_moment.csv` Table 5,
 `table5_slack.csv` Table 6 and `table6_short_slowdown.csv` Table 7.
